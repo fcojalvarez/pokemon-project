@@ -16,8 +16,14 @@
  *     nada nuevo, no pasa nada.
  *   - Y como siempre: al arrancar, al volver a la app y cada hora, por si el
  *     websocket no estaba (sin red, en segundo plano…).
+ *
+ * En la app de Android no hay service worker: la versión nueva es un APK de
+ * las Releases de GitHub (lib/actualizador.js). Se mira al arrancar y al
+ * volver a la app si pasaron 6 horas, o a mano con «Buscar actualizaciones».
+ * «Actualizar» lo descarga (con su barra) y abre el instalador de Android.
  */
 import { computed, ref } from 'vue'
+import { buscarNueva, descargarEInstalar, esApp } from '../lib/actualizador'
 
 const CADA = 60 * 60 * 1000
 const APLAZAR = 24 * 60 * 60 * 1000
@@ -25,6 +31,8 @@ const CLAVE = 'aviso-version-aplazado'
 /** La de antes, solo con la fecha: ya no vale y se borra. */
 const CLAVE_VIEJA = 'aviso-version-hasta'
 const CANAL = 'pogodex-version'
+/** En la app, cada cuánto se vuelve a preguntar a GitHub al volver a ella. */
+const CADA_APP = 6 * 60 * 60 * 1000
 
 /**
  * Qué versión se aplazó y hasta cuándo: { version, hasta }. Callar el aviso
@@ -57,9 +65,32 @@ export const avisoVisible = computed(() => {
 
 let actualizarSW = null
 
-/** Da paso a la versión nueva y recarga la página con ella. */
-export function actualizarAhora() {
-  actualizarSW?.(true)
+/** En la app: la Release nueva, para descargarla. */
+let releaseNueva = null
+/** En la app, mientras baja el APK: de 0 a 1. null si no está bajando. */
+export const descarga = ref(null)
+/** En la app, si la descarga falló: el motivo, y el enlace para bajarlo a mano. */
+export const errorDescarga = ref(null)
+export const enlaceDescarga = ref(null)
+
+/** Da paso a la versión nueva: en la web recarga; en la app, baja el APK y lo instala. */
+export async function actualizarAhora() {
+  if (!esApp) {
+    actualizarSW?.(true)
+    return
+  }
+  if (!releaseNueva || descarga.value !== null) return
+  errorDescarga.value = null
+  descarga.value = 0
+  try {
+    await descargarEInstalar(releaseNueva, (fraccion) => {
+      descarga.value = fraccion
+    })
+  } catch (e) {
+    errorDescarga.value = e?.message || String(e)
+  } finally {
+    descarga.value = null
+  }
 }
 
 /** Al cerrar el aviso: no se vuelve a avisar de esta versión en 24 horas. */
@@ -100,8 +131,47 @@ const escucharDespliegues = (buscar) => {
   else setTimeout(empezar, 3000)
 }
 
+/** En la app: cuándo se preguntó a GitHub por última vez. */
+let ultimaBusqueda = 0
+
+/**
+ * En la app: pregunta a GitHub si hay un APK más nuevo. Devuelve true si lo
+ * hay. A mano (`forzar`), el aviso sale aunque se hubiera aplazado.
+ */
+export async function buscarActualizacionApp({ forzar = false } = {}) {
+  if (!esApp) return false
+  ultimaBusqueda = Date.now()
+  const nueva = await buscarNueva()
+  if (!nueva) return false
+  releaseNueva = nueva
+  enlaceDescarga.value = nueva.url
+  versionNueva.value = nueva.version
+  if (forzar) aplazado.value = null
+  ahora.value = Date.now()
+  hayNueva.value = true
+  return true
+}
+
+function vigilarApp() {
+  const buscar = () =>
+    buscarActualizacionApp().catch(() => {
+      /* sin red: ya se mirará al volver */
+    })
+  buscar()
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return
+    ahora.value = Date.now()
+    if (Date.now() - ultimaBusqueda > CADA_APP) buscar()
+  })
+}
+
 export async function usePwaUpdate() {
-  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return
+  if (typeof window === 'undefined') return
+  if (esApp) {
+    vigilarApp()
+    return
+  }
+  if (!('serviceWorker' in navigator)) return
 
   const { registerSW } = await import('virtual:pwa-register')
   actualizarSW = registerSW({

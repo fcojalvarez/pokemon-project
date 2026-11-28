@@ -35,3 +35,8 @@ coverage
 # Playwright
 /test-results/
 /playwright-report/
+
+# Android (Capacitor): la web copiada y lo compilado
+android/app/src/main/assets/public/
+android/**/build/
+android/.gradle/

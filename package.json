@@ -31,9 +31,14 @@
     "traducir": "node scripts/translate-live.mjs",
     "noticias": "node scripts/fetch-news.mjs",
     "sprites": "node scripts/build-sprites.mjs",
-    "avisos": "node scripts/send-push.mjs"
+    "avisos": "node scripts/send-push.mjs",
+    "android": "vite build && cap sync android",
+    "android:iconos": "node scripts/build-android-icons.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
     "@supabase/postgrest-js": "1.8.4",
     "@supabase/supabase-js": "^2.117.2",
     "pinia": "^2.1.6",
@@ -42,6 +47,7 @@
     "vue-router": "^4.2.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "@playwright/test": "^1.63.0",
     "@rushstack/eslint-patch": "^1.4.0",
     "@vitejs/plugin-vue": "^5.2.4",

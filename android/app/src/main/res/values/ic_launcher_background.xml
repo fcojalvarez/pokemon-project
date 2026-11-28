@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#f3f4f6</color>
+    <!-- El fondo de la pantalla de carga: el de la app (gray-100 / gray-700). -->
+    <color name="fondo_app">#f3f4f6</color>
+</resources>

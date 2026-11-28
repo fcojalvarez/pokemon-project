@@ -53,7 +53,7 @@ const saltarAlContenido = (event) => {
       sangre (-mx con el mismo px del contenedor) para cruzar la pantalla.
     -->
     <HeaderComponent
-      class="mb-2 py-2 sm:mb-4 sticky top-0 z-20 bg-gray-100 dark:bg-gray-700 transition-[color,background-color,box-shadow] -mx-4 px-4 sm:-mx-8 sm:px-8 md:-mx-16 md:px-16 xl:-mx-24 xl:px-24 2xl:-mx-32 2xl:px-32"
+      class="cabecera-app mb-2 py-2 sm:mb-4 sticky top-0 z-20 bg-gray-100 dark:bg-gray-700 transition-[color,background-color,box-shadow] -mx-4 px-4 sm:-mx-8 sm:px-8 md:-mx-16 md:px-16 xl:-mx-24 xl:px-24 2xl:-mx-32 2xl:px-32"
       :class="bajada ? 'shadow-[0_1px_0_0_#d1d5db] dark:shadow-[0_1px_0_0_#4b5563]' : ''"
     />
 

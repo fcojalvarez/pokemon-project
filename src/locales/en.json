@@ -864,7 +864,17 @@
     "title": "A new version is available",
     "text": "A new version of PoGoDex is available. Update to enjoy the latest improvements and fixes.",
     "textVersion": "PoGoDex {version} is now available. Update to enjoy the latest improvements and fixes.",
-    "now": "Update"
+    "now": "Update",
+    "downloading": "Downloading the update",
+    "downloadingPct": "Downloading… {pct} %",
+    "installing": "Opening the Android installer…",
+    "failed": "Couldn't update: {error}",
+    "browser": "Download it from the browser",
+    "retry": "Try again",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "You have the latest version",
+    "checkFailed": "Couldn't check. Check your connection."
   },
   "settings": {
     "title": "Settings",

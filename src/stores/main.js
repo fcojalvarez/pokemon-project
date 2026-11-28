@@ -1,5 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore, acceptHMRUpdate } from 'pinia'
+import { SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { esApp } from '../lib/actualizador'
 
 /** El fondo de la app (gray-100 y gray-700): la barra del navegador, igual. */
 const FONDO = { claro: '#f3f4f6', oscuro: '#374151' }
@@ -12,6 +14,11 @@ const CLAVE = 'isDarkMode'
  */
 function colorDeLaBarra(oscuro) {
   if (typeof document === 'undefined') return
+  // En la app de Android la barra es la del sistema: la app pinta por debajo
+  // (la cabecera le deja el hueco) y aquí solo se elige el color de sus iconos.
+  if (esApp) {
+    SystemBars.setStyle({ style: oscuro ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
+  }
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.remove())
   const meta = document.createElement('meta')
   meta.name = 'theme-color'

@@ -11,6 +11,11 @@ import './index.css'
 
 import { usePwaUpdate } from './composables/usePwaUpdate'
 import { useMainStore } from './stores/main'
+import { esApp } from './lib/actualizador'
+
+// En la app de Android se pinta por debajo de la barra de estado: con esta
+// clase la cabecera y el menú le dejan el hueco (index.css).
+if (esApp) document.documentElement.classList.add('app-nativa')
 
 const app = createApp(App)
 const pinia = createPinia()

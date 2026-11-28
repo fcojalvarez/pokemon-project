@@ -34,6 +34,31 @@ Las credenciales están en el panel de Supabase: *Project Settings → API* (URL
 | `pnpm test:e2e`   | Tests e2e con Playwright en móvil, tablet y escritorio  |
 | `pnpm data`       | Regenera `public/data/` y lo sube a Supabase            |
 | `pnpm data:fresh` | Igual, pero vuelve a descargar las fuentes             |
+| `pnpm android`    | Build web y copia a `android/` (Capacitor)             |
+| `pnpm android:iconos` | Iconos y pantalla de carga de Android desde el logo |
+
+## App de Android
+
+La misma app, empaquetada con [Capacitor](https://capacitorjs.com) (`capacitor.config.json`,
+carpeta `android/`). Lleva la web dentro, así que arranca sin red; los datos siguen llegando de
+Supabase.
+
+- **Compilación:** la hace GitHub Actions (`.github/workflows/apk.yml`) después de cada subida de
+  versión, si cambió algo de la app (los respaldos de datos no cuentan), o a mano desde Actions.
+  Publica una Release `apk-<versión>-build<N>` con el APK; N es el `versionCode`.
+- **Actualización desde la propia app:** al arrancar (y al volver a ella cada 6 h) mira la última
+  Release; si su build es mayor que el instalado, sale el aviso de siempre. «Actualizar» descarga el
+  APK con su barra, comprueba su SHA-256 y abre el instalador de Android (la primera vez pide permitir
+  instalar apps de esta fuente). También en Ajustes → «Buscar actualizaciones». Se instala encima y
+  se conservan los datos. Código: `src/lib/actualizador.js` y
+  `android/app/src/main/java/com/pogodex/app/ActualizadorPlugin.java`.
+- **Firma:** siempre con la misma clave, en los secretos `ANDROID_KEYSTORE_BASE64` (el `.p12` en
+  base64) y `ANDROID_KEYSTORE_PASSWORD`. **No se puede perder:** con otra clave Android no deja
+  instalar encima y hay que desinstalar. Guarda una copia fuera del ordenador.
+- **En local** (con Android Studio): `pnpm android` y luego abrir `android/` en Android Studio. Sin
+  la clave, la versión release se firma con la de depuración.
+- **Diferencias con la web:** no hay service worker ni avisos push (el WebView de Android no los
+  tiene); la cabecera deja el hueco de la barra de estado (`html.app-nativa` en `src/index.css`).
 
 ## Páginas
 

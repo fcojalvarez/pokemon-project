@@ -283,3 +283,46 @@ html.dark {
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/*
+ * App de Android (Capacitor): la app pinta por debajo de la barra de estado
+ * (edge-to-edge), y env(safe-area-inset-top) es lo que mide. La cabecera
+ * crece eso por arriba, con su fondo, y lo que se pega debajo de ella o salta
+ * a una sección baja lo mismo. Solo con la clase app-nativa (main.js): en la
+ * web no cambia nada. Abajo ya lo hacía la barra de secciones (BottomNav).
+ */
+html.app-nativa {
+  --arriba: env(safe-area-inset-top, 0px);
+}
+html.app-nativa .cabecera-app {
+  height: calc(4rem + var(--arriba));
+  padding-top: calc(0.5rem + var(--arriba));
+}
+html.app-nativa .nav-drawer {
+  padding-top: var(--arriba);
+}
+html.app-nativa .sticky.top-16 {
+  top: calc(4rem + var(--arriba));
+}
+html.app-nativa .top-\[104px\] {
+  top: calc(104px + var(--arriba));
+}
+html.app-nativa .scroll-mt-28 {
+  scroll-margin-top: calc(7rem + var(--arriba));
+}
+html.app-nativa .scroll-mt-44 {
+  scroll-margin-top: calc(11rem + var(--arriba));
+}
+@media (min-width: 640px) {
+  html.app-nativa .cabecera-app {
+    height: calc(3.5rem + var(--arriba));
+  }
+  html.app-nativa .sticky.sm\:top-14 {
+    top: calc(3.5rem + var(--arriba));
+  }
+}
+@media (min-width: 1280px) {
+  html.app-nativa .xl\:scroll-mt-32 {
+    scroll-margin-top: calc(8rem + var(--arriba));
+  }
+}
