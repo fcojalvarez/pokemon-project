@@ -500,7 +500,7 @@ const tareasPorTandas = usePorTandas(tareasVisibles, { primera: 3, paso: 3, comp
               spellcheck="false"
               enterkeyhint="search"
               maxlength="60"
-              class="campo shadow-md !pl-9 !pr-10 [&::-webkit-search-cancel-button]:appearance-none"
+              class="campo shadow-md pl-9! pr-10! [&::-webkit-search-cancel-button]:appearance-none"
               :placeholder="$t(`raids.buscar.${tab}`)"
               :aria-label="$t(`raids.buscar.${tab}`)"
               @keydown.enter="$event.target.blur()"
@@ -508,7 +508,7 @@ const tareasPorTandas = usePorTandas(tareasVisibles, { primera: 3, paso: 3, comp
             <button
               v-if="consulta"
               type="button"
-              class="zona-tactil absolute right-0.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-gray-600 dark:text-gray-200 hover:bg-gray-150 hover:dark:bg-gray-800"
+              class="zona-tactil absolute right-0.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-gray-600 dark:text-gray-200 hover:bg-gray-150 dark:hover:bg-gray-800"
               :aria-label="$t('raids.buscar.quitar')"
               @click="consulta = ''"
             >
@@ -538,7 +538,7 @@ const tareasPorTandas = usePorTandas(tareasVisibles, { primera: 3, paso: 3, comp
             class="mt-2"
           >
             <!-- Lo que se desliza va dentro: la máscara del difuminado no puede tapar el fondo fijo. -->
-            <div v-difuminado class="px-4 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+            <div v-difuminado class="px-4 flex gap-2 overflow-x-auto scrollbar-none">
               <button
                 v-for="atajo in atajos"
                 :key="atajo.value"
@@ -790,7 +790,7 @@ const tareasPorTandas = usePorTandas(tareasVisibles, { primera: 3, paso: 3, comp
                 v-for="egg in group.list"
                 :key="`${group.name}-${egg.name}`"
                 :id="`mon-${dexFromImage(egg.image)}`"
-                class="!w-auto"
+                class="w-auto!"
                 vertical
                 :highlight="esDestacado(dexFromImage(egg.image))"
                 :name="gameData.nombreEs(egg.name)"

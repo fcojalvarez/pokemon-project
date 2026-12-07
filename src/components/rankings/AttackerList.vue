@@ -160,7 +160,7 @@ const cifraClima = (row) => {
           row.fantasma
             ? 'border-2 border-dashed border-blue-500 dark:border-blue-400 bg-blue-50/60 dark:bg-blue-950/30'
             : [
-                'border shadow-md bg-white dark:bg-gray-900 hover:bg-gray-150 hover:dark:bg-gray-800',
+                'border shadow-md bg-white dark:bg-gray-900 hover:bg-gray-150 dark:hover:bg-gray-800',
                 row.version === 'gigantamax'
                   ? 'border-fuchsia-500 dark:border-fuchsia-400'
                   : 'border-gray-300 dark:border-gray-700'
@@ -171,11 +171,11 @@ const cifraClima = (row) => {
           <base-sprite
             :src="spriteUrl(row.spriteId)"
             :oscuro="row.shadow"
-            class="w-[3.25rem] h-[3.25rem] sm:w-[3.75rem] sm:h-[3.75rem]"
+            class="w-13 h-13 sm:w-15 sm:h-15"
             img-class="drop-shadow-pokemon_light dark:drop-shadow-pokemon_dark"
           />
           <span
-            class="absolute -top-1 -left-1 z-10 min-w-[1.25rem] px-1 rounded-md bg-gray-200 dark:bg-gray-700 text-center text-mini font-bold tabular-nums text-gray-700 dark:text-gray-200"
+            class="absolute -top-1 -left-1 z-10 min-w-5 px-1 rounded-md bg-gray-200 dark:bg-gray-700 text-center text-mini font-bold tabular-nums text-gray-700 dark:text-gray-200"
           >
             {{ row.rank }}
           </span>
@@ -191,13 +191,13 @@ const cifraClima = (row) => {
             <router-link
               v-if="row.dex && !row.fantasma"
               :to="fichaDe(row)"
-              class="min-w-0 text-sm font-semibold leading-snug text-gray-800 dark:text-gray-200 break-words after:absolute after:inset-0 after:rounded-xl after:content-['']"
+              class="min-w-0 text-sm font-semibold leading-snug text-gray-800 dark:text-gray-200 wrap-break-word after:absolute after:inset-0 after:rounded-xl after:content-['']"
             >
               {{ localName(row) }}
             </router-link>
             <span
               v-else
-              class="min-w-0 text-sm font-semibold leading-snug text-gray-800 dark:text-gray-200 break-words"
+              class="min-w-0 text-sm font-semibold leading-snug text-gray-800 dark:text-gray-200 wrap-break-word"
             >
               {{ localName(row) }}
             </span>
@@ -318,7 +318,7 @@ const cifraClima = (row) => {
           <button
             v-if="row.fantasma"
             type="button"
-            class="zona-tactil relative z-10 w-6 h-6 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-700"
+            class="zona-tactil relative z-10 w-6 h-6 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
             :aria-label="$t('top.probar.remove', { name: localName(row) })"
             :title="$t('top.probar.remove', { name: localName(row) })"
             @click="emit('quitar-fantasma')"
@@ -328,7 +328,7 @@ const cifraClima = (row) => {
           <button
             v-else-if="probar && row.fast"
             type="button"
-            class="zona-tactil relative z-10 w-6 h-6 grid place-items-center rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-700"
+            class="zona-tactil relative z-10 w-6 h-6 grid place-items-center rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
             :aria-label="$t('top.probar.button', { name: localName(row) })"
             :title="$t('top.probar.button', { name: localName(row) })"
             @click="emit('probar', row)"

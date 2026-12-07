@@ -35,8 +35,8 @@ const titulo = computed(() => {
     :class="[
       claseNivel(letra),
       pequena
-        ? 'min-w-[1rem] h-4 px-[3px] rounded-full text-[9px]'
-        : 'min-w-[1.5rem] h-6 px-1 rounded-[7px] text-xs'
+        ? 'min-w-4 h-4 px-[3px] rounded-full text-[9px]'
+        : 'min-w-6 h-6 px-1 rounded-[7px] text-xs'
     ]"
     >{{ letra }}</span
   >

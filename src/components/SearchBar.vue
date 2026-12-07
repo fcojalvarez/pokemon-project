@@ -273,10 +273,10 @@ router.isReady().then(leerDeLaUrl)
          entero del botón plegado y queda en el mismo sitio al abrirse. -->
   <section
     ref="cajaRef"
-    class="buscador relative flex items-center gap-2 transition-colors w-full border border-gray-400 bg-white dark:bg-gray-900 rounded-xl shadow-md focus-within:outline focus-within:outline-1 focus-within:outline-offset-2 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
+    class="buscador relative flex items-center gap-2 transition-colors w-full border border-gray-400 bg-white dark:bg-gray-900 rounded-xl shadow-md focus-within:outline-solid focus-within:outline-1 focus-within:outline-offset-2 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
     :class="{
       'buscador-abierto pr-1': abierto,
-      'overflow-hidden !border-transparent !bg-transparent !shadow-none': plegado
+      'overflow-hidden border-transparent! bg-transparent! shadow-none!': plegado
     }"
     @focusout="alSalir"
     @transitionend="alPlegarse"
@@ -310,7 +310,7 @@ router.isReady().then(leerDeLaUrl)
       autocapitalize="off"
       spellcheck="false"
       enterkeyhint="search"
-      class="flex-1 min-w-0 bg-transparent py-2 px-1.5 outline-none focus-visible:outline-none text-black dark:text-gray-300 placeholder:text-gray-500 dark:placeholder:text-gray-400"
+      class="flex-1 min-w-0 bg-transparent py-2 px-1.5 outline-hidden focus-visible:outline-hidden text-black dark:text-gray-300 placeholder:text-gray-500 dark:placeholder:text-gray-400"
       :placeholder="$t('searchPokemon')"
       :aria-label="$t('a11y.search')"
       :role="isListView ? undefined : 'combobox'"
@@ -326,7 +326,7 @@ router.isReady().then(leerDeLaUrl)
     <button
       v-if="abierto"
       type="button"
-      class="zona-tactil shrink-0 w-9 h-9 rounded-lg text-gray-600 dark:text-gray-200 hover:bg-gray-150 hover:dark:bg-gray-800"
+      class="zona-tactil shrink-0 w-9 h-9 rounded-lg text-gray-600 dark:text-gray-200 hover:bg-gray-150 dark:hover:bg-gray-800"
       :aria-label="$t('a11y.closeSearch')"
       @click="vaciarYCerrar"
     >

@@ -257,7 +257,7 @@ onBeforeUnmount(alSoltarAsa)
         <span class="flex-1 min-w-0 text-sm font-semibold truncate">{{ $t(TITULOS[id]) }}</span>
         <button
           type="button"
-          class="boton w-9 !px-0"
+          class="boton w-9 px-0!"
           :disabled="indice === 0"
           :aria-label="$t('pokemon.moveUp', { section: $t(TITULOS[id]) })"
           @click="moverVisible(id, -1)"
@@ -266,7 +266,7 @@ onBeforeUnmount(alSoltarAsa)
         </button>
         <button
           type="button"
-          class="boton w-9 !px-0"
+          class="boton w-9 px-0!"
           :disabled="indice === bloquesVisibles.length - 1"
           :aria-label="$t('pokemon.moveDown', { section: $t(TITULOS[id]) })"
           @click="moverVisible(id, 1)"

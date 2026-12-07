@@ -266,7 +266,7 @@ watch(
             botones a la derecha. En dos filas, la tarjeta ocupaba el ancho entero
             con casi nada dentro.
         -->
-    <base-card class="!pb-3 lg:!py-4 lg:!px-6 lg:flex lg:items-center lg:gap-6" :style="heroLuz">
+    <base-card class="pb-3! lg:py-4! lg:px-6! lg:flex lg:items-center lg:gap-6" :style="heroLuz">
       <!--
                 Cabecera con el nombre: antes la ficha empezaba por la cadena
                 evolutiva y el Pokémon actual solo se distinguía por un fondo gris.
@@ -367,7 +367,7 @@ watch(
               :class="
                 forma.activa
                   ? 'border-gray-700 dark:border-gray-200 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white font-semibold'
-                  : 'border-gray-400 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-150 hover:dark:bg-gray-800'
+                  : 'border-gray-400 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-150 dark:hover:bg-gray-800'
               "
             >
               <base-sprite
@@ -438,7 +438,7 @@ watch(
     </base-card>
 
     <!-- Cadena evolutiva: en línea desde lg; en móvil, lo que sale de varias formas baja -->
-    <base-card class="!px-2 !pb-4 lg:!px-6 lg:!pb-6">
+    <base-card class="px-2! pb-4! lg:px-6! lg:pb-6!">
       <h2 class="px-2 lg:px-0 text-sm font-bold text-gray-800 dark:text-gray-200">
         {{ $t('pokemon.evolutionLine') }}
       </h2>
@@ -463,7 +463,7 @@ watch(
     con «Ordenar secciones» encima.
   -->
   <skeleton-loader v-else class="flex flex-col gap-3 lg:gap-4">
-    <base-card class="!pb-3 lg:!py-4 lg:!px-6 lg:flex lg:items-center lg:gap-6">
+    <base-card class="pb-3! lg:py-4! lg:px-6! lg:flex lg:items-center lg:gap-6">
       <div
         class="flex items-center gap-4 pb-3 border-b border-gray-300 dark:border-gray-700 lg:flex-1 lg:pb-0 lg:border-b-0"
       >
@@ -486,12 +486,12 @@ watch(
         <span class="esqueleto h-3.5 w-64 max-w-full rounded-full"></span>
         <span class="ml-auto flex gap-2">
           <span class="esqueleto h-9 w-24 rounded-xl"></span>
-          <span class="esqueleto h-9 w-[5.5rem] rounded-xl"></span>
+          <span class="esqueleto h-9 w-22 rounded-xl"></span>
         </span>
       </div>
     </base-card>
 
-    <base-card class="!px-2 !pb-4 lg:!px-6 lg:!pb-6">
+    <base-card class="px-2! pb-4! lg:px-6! lg:pb-6!">
       <span class="esqueleto block mx-2 lg:mx-0 h-4 w-32 rounded-full"></span>
       <div class="mt-4 flex items-center justify-center gap-2 min-[420px]:gap-4">
         <template v-for="n in 3" :key="n">

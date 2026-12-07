@@ -54,7 +54,7 @@ const onKeydown = (event) => {
     :aria-label="$t(isOpen ? 'nav.close' : 'nav.open')"
     :aria-expanded="isOpen"
     aria-controls="menu-lateral"
-    class="nav-trigger flex justify-center items-center w-11 rounded-xl text-gray-500 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-800 transition-colors"
+    class="nav-trigger flex justify-center items-center w-11 rounded-xl text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
     :class="isOpen ? 'bg-gray-200 dark:bg-gray-800' : ''"
     @click="isOpen ? close() : open()"
   >
@@ -90,7 +90,7 @@ const onKeydown = (event) => {
         </span>
         <button
           type="button"
-          class="zona-tactil ml-auto w-9 h-9 rounded-xl border border-gray-400 bg-white dark:bg-gray-900 hover:bg-gray-150 hover:dark:bg-gray-700 text-gray-600 dark:text-gray-200"
+          class="zona-tactil ml-auto w-9 h-9 rounded-xl border border-gray-400 bg-white dark:bg-gray-900 hover:bg-gray-150 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-200"
           :aria-label="$t('nav.close')"
           @click="close()"
         >
@@ -108,7 +108,7 @@ const onKeydown = (event) => {
           :class="
             isActive(link.to)
               ? 'bg-gray-200 dark:bg-gray-700 border-gray-400 dark:border-gray-600 font-semibold'
-              : 'bg-white dark:bg-gray-900 border-gray-400 hover:bg-gray-150 hover:dark:bg-gray-700'
+              : 'bg-white dark:bg-gray-900 border-gray-400 hover:bg-gray-150 dark:hover:bg-gray-700'
           "
           @click="close({ restoreFocus: false, navegando: true })"
         >

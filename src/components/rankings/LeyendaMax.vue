@@ -29,7 +29,7 @@ const PAPELES = ['atacante', 'tanque', 'sanador']
       <!-- Sin marca junto al nombre: el Gigamax se reconoce por su borde, su ataque y su sprite. -->
       <li v-if="marcas.gigantamax" class="flex items-center gap-1.5">
         <span
-          class="w-5 h-3.5 shrink-0 rounded border-2 border-fuchsia-500 dark:border-fuchsia-400"
+          class="w-5 h-3.5 shrink-0 rounded-sm border-2 border-fuchsia-500 dark:border-fuchsia-400"
           aria-hidden="true"
         ></span>
         {{ $t('max.gmaxBorderLegend') }}

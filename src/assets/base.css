@@ -88,26 +88,32 @@
   src: url('./fonts/source-code-pro-latin.woff2') format('woff2');
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  font-weight: normal;
-}
-
 /*
- * La familia va en el body y no en el contenedor de App.vue: el menú lateral
- * y el diálogo de sugerencias se montan con Teleport directamente en el body,
- * fuera de ese contenedor, y se quedaban con la fuente del sistema.
+ * En la capa `base` de Tailwind: Tailwind 4 mete sus clases en capas CSS, y
+ * cualquier regla fuera de capa gana a todas. Sin esto, el `font-weight` y el
+ * `margin` de aquí abajo pisaban font-bold, mt-4, etc. en toda la app.
  */
-body {
-  min-height: 100vh;
-  line-height: 1.6;
-  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
-  font-size: 15px;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    font-weight: normal;
+  }
 
+  /*
+   * La familia va en el body y no en el contenedor de App.vue: el menú lateral
+   * y el diálogo de sugerencias se montan con Teleport directamente en el body,
+   * fuera de ese contenedor, y se quedaban con la fuente del sistema.
+   */
+  body {
+    min-height: 100vh;
+    line-height: 1.6;
+    font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    font-size: 15px;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

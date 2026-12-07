@@ -504,7 +504,7 @@ watch(
                 ><span class="esqueleto h-3 w-3 rounded-full"></span
               ></span>
               <span
-                class="w-12 h-12 lg:w-[3.75rem] lg:h-[3.75rem] shrink-0 flex items-center justify-center"
+                class="w-12 h-12 lg:w-15 lg:h-15 shrink-0 flex items-center justify-center"
                 ><span class="esqueleto block w-[76%] h-[76%] rounded-full"></span
               ></span>
               <span class="flex-1 min-w-0 flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
@@ -515,10 +515,10 @@ watch(
                 </span>
               </span>
               <template v-if="mode === 'pve'">
-                <span class="hidden lg:flex w-[4.5rem] shrink-0 justify-end"
+                <span class="hidden lg:flex w-18 shrink-0 justify-end"
                   ><span class="esqueleto h-3.5 w-8 rounded-full"></span
                 ></span>
-                <span class="hidden lg:flex w-[4.5rem] shrink-0 justify-end"
+                <span class="hidden lg:flex w-18 shrink-0 justify-end"
                   ><span class="esqueleto h-3.5 w-8 rounded-full"></span
                 ></span>
               </template>

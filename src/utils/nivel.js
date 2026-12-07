@@ -45,5 +45,5 @@ export function claseNivel(letra) {
     return 'bg-gray-800 text-white dark:bg-gray-100 dark:text-gray-900'
   if (letra === 'A' || letra === 'B+' || letra === 'B')
     return 'bg-gray-300 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
-  return 'bg-gray-200 text-gray-500 dark:bg-white/[0.06] dark:text-gray-400'
+  return 'bg-gray-200 text-gray-500 dark:bg-white/6 dark:text-gray-400'
 }

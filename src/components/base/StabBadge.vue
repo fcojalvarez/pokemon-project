@@ -7,5 +7,5 @@
 </script>
 
 <template>
-  <span class="insignia insignia-verde shrink-0 !px-1.5" :title="$t('max.stabTitle')">STAB</span>
+  <span class="insignia insignia-verde shrink-0 px-1.5!" :title="$t('max.stabTitle')">STAB</span>
 </template>

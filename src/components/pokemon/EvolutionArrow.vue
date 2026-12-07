@@ -53,6 +53,6 @@ defineProps({
       <path d="M21 7v6h-6" />
       <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2l3 3" />
     </svg>
-    <evolution-requirements :req="req" :type="type" parte="resto" class="max-w-[7.5rem]" />
+    <evolution-requirements :req="req" :type="type" parte="resto" class="max-w-30" />
   </div>
 </template>

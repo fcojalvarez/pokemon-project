@@ -1,27 +1,79 @@
-@tailwind base;
-@tailwind components;
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --outline-width-1: 1px;
+  --outline-width-2: 2px;
+  --outline-width-3: 3px;
+
+  --breakpoint-xs: 450px;
+
+  --drop-shadow-svg: 2px 2px 4px rgba(0, 0, 0, 0.4);
+  --drop-shadow-pokemon_dark: 3px -7px 5px #333333;
+  --drop-shadow-pokemon_light: 3px -7px 5px #33333370;
+  --drop-shadow-contorno: 0 0 1px #00000099, 0 0 1px #00000059;
+
+  --leading-zero: 0px;
+
+  --color-gray-150: rgb(235 238 240);
+
+  --transition-property-position: left, right, top, bottom;
+  --transition-property-clip: clip-path;
+
+  --font-code-sans: Source Code Pro, Open Sans, monospace;
+
+  --text-mini: 0.75rem;
+  --text-mini--line-height: 1rem;
+
+  --animate-spin-4-s: bounce 3s ease infinite;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 /*
  * Campo de texto de los formularios (sugerencias y su panel). Estaba copiado
  * entero en cinco sitios; ahora el borde, los colores y el anillo de foco se
  * cambian aquí.
  */
-@layer components {
-  /* Hueco gris que pulsa mientras carga lo que va a ir ahí. */
-  .esqueleto {
-    @apply bg-gray-200 dark:bg-gray-600 animate-pulse;
-  }
 
+@utility esqueleto {
+  /* Hueco gris que pulsa mientras carga lo que va a ir ahí. */
+  @apply bg-gray-200 dark:bg-gray-600 animate-pulse;
+}
+
+@utility zona-tactil {
   /*
      * Zona táctil más grande que el botón, sin cambiar lo que se ve: un
      * ::after transparente que sobresale. `inset` se mide desde dentro del
      * borde de 1 px, así que -5px son 4 px por fuera: lo que cabe con el hueco
      * de 8 px (gap-2) sin pisar al vecino. Cada uno la ajusta con --zona.
      */
-  .zona-tactil {
-    position: relative;
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: var(--zona, -5px);
   }
+}
 
+@utility diferido {
   /*
      * Un bloque largo que el navegador no maqueta ni pinta mientras está fuera
      * de pantalla: «Ahora» tiene casi 3.000 elementos y en el móvil tardaba
@@ -29,75 +81,70 @@
      * suyo y la barra de desplazamiento no salte. Recorta lo que sobresale
      * (el anillo de una tarjeta resaltada): quien lo use deja un margen dentro.
      */
-  .diferido {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 640px;
-  }
-  .zona-tactil::after {
-    content: '';
-    position: absolute;
-    inset: var(--zona, -5px);
-  }
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
 
+@utility tinte-tipo {
   /*
      * Tinte del color de un tipo sobre el fondo de tarjeta (blanco o
      * gray-900). El color llega en --tipo: así vale para los 18 tipos sin
      * escribir 18 clases. Al 22 % el texto gris fuerte se sigue leyendo
      * en los dos modos.
      */
-  .tinte-tipo {
-    border-color: var(--tipo);
-    background-color: color-mix(in srgb, var(--tipo) 22%, #fff);
-  }
-  .dark .tinte-tipo {
+  border-color: var(--tipo);
+  background-color: color-mix(in srgb, var(--tipo) 22%, #fff);
+  .dark & {
     background-color: color-mix(in srgb, var(--tipo) 22%, #111827);
   }
+}
 
+@utility luz-tipo {
   /* Luz del tipo que entra por arriba a la izquierda: tarjetas de jefe. */
-  .luz-tipo {
-    background-image: linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--tipo) 30%, transparent),
-      transparent 70%
-    );
-  }
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--tipo) 30%, transparent),
+    transparent 70%
+  );
+}
 
+@utility difuminado {
   /* Bordes que se funden en las filas deslizables: ver composables/useDifuminado. */
-  .difuminado {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 var(--difumina-izq, 0px),
-      #000 calc(100% - var(--difumina-dcha, 0px)),
-      transparent
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 var(--difumina-izq, 0px),
-      #000 calc(100% - var(--difumina-dcha, 0px)),
-      transparent
-    );
-  }
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--difumina-izq, 0px),
+    #000 calc(100% - var(--difumina-dcha, 0px)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--difumina-izq, 0px),
+    #000 calc(100% - var(--difumina-dcha, 0px)),
+    transparent
+  );
+}
 
+@utility subtitulo {
   /*
      * Subtítulo dentro de una sección (En incursiones, Avisos, Muy débil…):
      * el mismo en toda la app. Antes convivían cuatro: versalitas grises,
      * negrita gris, negrita blanca y texto gris.
      */
-  .subtitulo {
-    @apply text-xs font-bold text-gray-900 dark:text-gray-100;
-  }
+  @apply text-xs font-bold text-gray-900 dark:text-gray-100;
+}
 
+@utility ver-mas {
   /*
      * «Ver más» y desplegar: texto en negrita con la flecha, que gira al abrir
      * (BaseChevron). Antes había un enlace subrayado, otro pequeño, este y una
      * fila con raya, según la pantalla.
      */
-  .ver-mas {
-    @apply inline-flex items-center gap-1.5 text-xs font-semibold text-gray-800 dark:text-gray-100 hover:underline underline-offset-4;
-  }
+  @apply inline-flex items-center gap-1.5 text-xs font-semibold text-gray-800 dark:text-gray-100 hover:underline underline-offset-4;
+}
 
+@utility boton {
   /*
      * El botón de la app: todo lo que se pulsa para hacer algo (Formas, Ver
      * shiny, Filtros, Leyenda, Comparar con otro, Ver la noticia…) se ve igual.
@@ -106,16 +153,18 @@
      * interruptor (Ver shiny, Ordenar secciones) y `.boton-principal`, la
      * acción principal de un diálogo (Enviar, Añadir al calendario).
      */
-  .boton {
-    @apply inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-900 text-xs font-medium text-gray-800 dark:text-gray-100 shadow-sm whitespace-nowrap transition-colors hover:bg-gray-150 hover:dark:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-  .boton-activo {
-    @apply border-gray-700 dark:border-gray-300 bg-gray-100 dark:bg-gray-800 font-semibold text-gray-900 dark:text-white;
-  }
-  .boton-principal {
-    @apply border-gray-800 dark:border-gray-100 bg-gray-800 dark:bg-gray-100 font-semibold text-white dark:text-gray-900 hover:bg-gray-700 hover:dark:bg-white;
-  }
+  @apply inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-900 text-xs font-medium text-gray-800 dark:text-gray-100 shadow-xs whitespace-nowrap transition-colors hover:bg-gray-150 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed;
+}
 
+@utility boton-activo {
+  @apply border-gray-700 dark:border-gray-300 bg-gray-100 dark:bg-gray-800 font-semibold text-gray-900 dark:text-white;
+}
+
+@utility boton-principal {
+  @apply border-gray-800 dark:border-gray-100 bg-gray-800 dark:bg-gray-100 font-semibold text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-white;
+}
+
+@utility rango-doble {
   /*
      * Deslizador de dos tiradores (Subir de nivel): dos <input type="range">
      * uno encima de otro, sin pista propia; la pista y el tramo elegido son
@@ -124,54 +173,55 @@
      * el centro del tirador nunca llega al borde, y la pista se recorta lo
      * mismo para que el relleno empiece y acabe justo en él.
      */
-  .rango-doble {
-    --tirador: 1.75rem;
-    @apply relative;
-    height: var(--tirador);
-  }
-  .rango-marcas {
-    --tirador: 1.75rem;
-  }
-  .rango-pista,
-  .rango-relleno {
-    @apply absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full;
-  }
-  .rango-pista {
-    @apply bg-gray-200 dark:bg-gray-700;
-    left: calc(var(--tirador) / 2);
-    right: calc(var(--tirador) / 2);
-  }
-  .rango-relleno {
-    @apply bg-gray-500 dark:bg-gray-300;
-  }
-  .rango-doble input[type='range'] {
+  --tirador: 1.75rem;
+  @apply relative;
+  height: var(--tirador);
+  & input[type='range'] {
     @apply absolute inset-0 w-full m-0 bg-transparent appearance-none pointer-events-none;
     height: var(--tirador);
   }
-  .rango-doble input[type='range']::-webkit-slider-runnable-track {
+  & input[type='range']::-webkit-slider-runnable-track {
     @apply bg-transparent;
     height: var(--tirador);
   }
-  .rango-doble input[type='range']::-webkit-slider-thumb {
+  & input[type='range']::-webkit-slider-thumb {
     @apply appearance-none pointer-events-auto cursor-grab rounded-full bg-white border-2 border-solid border-gray-500 dark:border-white shadow-md;
     width: var(--tirador);
     height: var(--tirador);
   }
-  .rango-doble input[type='range']::-moz-range-thumb {
+  & input[type='range']::-moz-range-thumb {
     @apply pointer-events-auto cursor-grab rounded-full bg-white border-2 border-solid border-gray-500 dark:border-white shadow-md;
     width: var(--tirador);
     height: var(--tirador);
   }
-  .rango-doble input[type='range']:focus-visible::-webkit-slider-thumb {
-    @apply outline outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400;
+  & input[type='range']:focus-visible::-webkit-slider-thumb {
+    @apply outline-solid outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400;
   }
-  .rango-doble input[type='range']:focus-visible::-moz-range-thumb {
-    @apply outline outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400;
+  & input[type='range']:focus-visible::-moz-range-thumb {
+    @apply outline-solid outline-2 outline-offset-2 outline-blue-600 dark:outline-blue-400;
   }
-  .rango-doble input[type='range']:focus {
-    @apply outline-none;
+  & input[type='range']:focus {
+    @apply outline-hidden;
   }
+}
 
+@utility rango-marcas {
+  --tirador: 1.75rem;
+}
+
+@utility rango-pista {
+  @apply absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full;
+  @apply bg-gray-200 dark:bg-gray-700;
+  left: calc(var(--tirador) / 2);
+  right: calc(var(--tirador) / 2);
+}
+
+@utility rango-relleno {
+  @apply absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full;
+  @apply bg-gray-500 dark:bg-gray-300;
+}
+
+@utility insignia {
   /*
      * Insignia: una etiqueta que informa y no se pulsa (Legendario, Supermega,
      * el tipo de evento, STAB, Tiene versión oscura). Fondo suave y sin borde,
@@ -179,34 +229,35 @@
      * mayúsculas. Antes había cinco estilos. El color, solo si dice algo:
      * ámbar la rareza, verde el STAB y violeta el debut.
      */
-  .insignia {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-mini font-medium leading-tight bg-gray-150 dark:bg-gray-800 text-gray-700 dark:text-gray-200;
-  }
-  .insignia-ambar {
-    @apply bg-amber-100 dark:bg-amber-400/15 text-amber-800 dark:text-amber-300;
-  }
-  .insignia-verde {
-    @apply bg-emerald-100 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-300;
-  }
-  /* El Pokémon que sale por primera vez en el juego (eventos). */
-  .insignia-debut {
-    @apply bg-violet-100 dark:bg-violet-400/15 text-violet-800 dark:text-violet-300;
-  }
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-mini font-medium leading-tight bg-gray-150 dark:bg-gray-800 text-gray-700 dark:text-gray-200;
+}
 
+@utility insignia-ambar {
+  @apply bg-amber-100 dark:bg-amber-400/15 text-amber-800 dark:text-amber-300;
+}
+
+@utility insignia-verde {
+  @apply bg-emerald-100 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-300;
+}
+
+@utility insignia-debut {
+  /* El Pokémon que sale por primera vez en el juego (eventos). */
+  @apply bg-violet-100 dark:bg-violet-400/15 text-violet-800 dark:text-violet-300;
+}
+
+@utility rotulo {
   /*
      * Rótulo encima de un campo (Tipo, Ordenar por, los IV del tuyo…): gris y
      * sin mayúsculas. Antes la barra lateral los ponía en versalitas y la
      * ficha no.
      */
-  .rotulo {
-    @apply text-xs text-gray-600 dark:text-gray-300;
-  }
-
-  .campo {
-    @apply block w-full rounded-xl px-3 py-2 text-sm bg-white text-gray-900 border border-gray-400 placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-blue-600 dark:bg-gray-900 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-blue-300;
-  }
+  @apply text-xs text-gray-600 dark:text-gray-300;
 }
-@tailwind utilities;
+
+@utility campo {
+  @apply block w-full rounded-xl px-3 py-2 text-sm bg-white text-gray-900 border border-gray-400 placeholder:text-gray-500 focus:outline-hidden focus:ring-1 focus:ring-blue-600 dark:bg-gray-900 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-blue-300;
+}
+
 /*
  * Al tocar en móvil, el navegador pinta un fondo azulado sobre el elemento
  * pulsado. Sobre los sprites se ve como un parpadeo al navegar.

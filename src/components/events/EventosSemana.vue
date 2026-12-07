@@ -146,7 +146,7 @@ const quitarCartel = (id) => {
           <button
             v-else
             type="button"
-            class="w-full flex items-center gap-3 py-2 text-left rounded-lg hover:bg-gray-150 hover:dark:bg-gray-800"
+            class="w-full flex items-center gap-3 py-2 text-left rounded-lg hover:bg-gray-150 dark:hover:bg-gray-800"
             @click="emit('abrir', fila.evento)"
           >
             <span class="w-16 h-9 shrink-0 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">

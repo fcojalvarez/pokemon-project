@@ -92,7 +92,7 @@ const conMargen = computed(() => Boolean(props.image) && !props.image.includes('
     class="luz-tipo relative isolate flex flex-col p-2 rounded-xl border border-gray-300 dark:border-gray-700 shadow-md bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200"
     :style="{ '--tipo': colorTipo }"
     :class="[
-      to ? 'cursor-pointer hover:bg-gray-150 hover:dark:bg-gray-800' : '',
+      to ? 'cursor-pointer hover:bg-gray-150 dark:hover:bg-gray-800' : '',
       highlight
         ? 'ring-2 ring-offset-2 ring-gray-600 dark:ring-gray-300 ring-offset-gray-100 dark:ring-offset-gray-950'
         : ''
@@ -114,7 +114,7 @@ const conMargen = computed(() => Boolean(props.image) && !props.image.includes('
       :img-class="['drop-shadow-contorno dark:drop-shadow-none', conMargen ? 'scale-125' : '']"
     />
     <span class="flex items-center gap-1.5 min-w-0">
-      <span class="text-xs font-semibold line-clamp-2 break-words hyphens-auto" :title="name">{{
+      <span class="text-xs font-semibold line-clamp-2 wrap-break-word hyphens-auto" :title="name">{{
         name
       }}</span>
       <slot />
@@ -134,7 +134,7 @@ const conMargen = computed(() => Boolean(props.image) && !props.image.includes('
           $t('raids.cpRange')
         }}</span>
       </span>
-      <type-icons :types="tipos" size="14" class="!gap-1 shrink-0" />
+      <type-icons :types="tipos" size="14" class="gap-1! shrink-0" />
     </span>
     <span v-if="badge" class="block text-mini text-gray-600 dark:text-gray-300">{{ badge }}</span>
     <!--
@@ -148,7 +148,7 @@ const conMargen = computed(() => Boolean(props.image) && !props.image.includes('
     >
       <template v-if="debil.length">
         <span class="text-mini text-gray-600 dark:text-gray-300">{{ $t('raids.weak') }}</span>
-        <type-icons :types="debil.slice(0, 4)" size="14" class="!gap-1 min-w-0" />
+        <type-icons :types="debil.slice(0, 4)" size="14" class="gap-1! min-w-0" />
       </template>
       <span v-if="$slots.pie" class="col-span-2 mt-1 grid"><slot name="pie" /></span>
     </span>
@@ -158,12 +158,12 @@ const conMargen = computed(() => Boolean(props.image) && !props.image.includes('
     :is="to ? 'router-link' : 'div'"
     v-else-if="vertical"
     :to="to ?? undefined"
-    class="relative isolate shrink-0 w-[5.5rem] flex flex-col items-center p-1.5 rounded-xl text-center text-gray-800 dark:text-gray-200"
+    class="relative isolate shrink-0 w-22 flex flex-col items-center p-1.5 rounded-xl text-center text-gray-800 dark:text-gray-200"
     :class="[
       sinCaja
         ? ''
         : 'border border-gray-300 dark:border-gray-700 shadow-md bg-white dark:bg-gray-900',
-      to ? 'cursor-pointer hover:bg-gray-150 hover:dark:bg-gray-800' : '',
+      to ? 'cursor-pointer hover:bg-gray-150 dark:hover:bg-gray-800' : '',
       highlight
         ? 'ring-2 ring-offset-2 ring-gray-600 dark:ring-gray-300 ring-offset-gray-100 dark:ring-offset-gray-950'
         : ''
@@ -185,7 +185,7 @@ const conMargen = computed(() => Boolean(props.image) && !props.image.includes('
       :img-class="['drop-shadow-contorno dark:drop-shadow-none', conMargen ? 'scale-125' : '']"
     />
     <span
-      class="mt-0.5 w-full text-xs font-semibold leading-tight line-clamp-2 break-words hyphens-auto"
+      class="mt-0.5 w-full text-xs font-semibold leading-tight line-clamp-2 wrap-break-word hyphens-auto"
       :title="name"
       >{{ name }}</span
     >
@@ -220,7 +220,7 @@ const conMargen = computed(() => Boolean(props.image) && !props.image.includes('
     :to="to ?? undefined"
     class="flex flex-wrap md:flex-nowrap items-center gap-2 p-1.5 rounded-xl border border-gray-300 dark:border-gray-700 shadow-md bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200"
     :class="[
-      to ? 'cursor-pointer hover:bg-gray-150 hover:dark:bg-gray-800' : '',
+      to ? 'cursor-pointer hover:bg-gray-150 dark:hover:bg-gray-800' : '',
       highlight
         ? 'ring-2 ring-offset-2 ring-gray-600 dark:ring-gray-300 ring-offset-gray-100 dark:ring-offset-gray-950'
         : ''
@@ -255,7 +255,7 @@ const conMargen = computed(() => Boolean(props.image) && !props.image.includes('
     <span class="flex-1 min-w-0">
       <!-- Hasta dos líneas antes de recortar: «Typhlosion de Hisui» salía cortado con media pantalla libre. -->
       <span
-        class="text-xs font-semibold line-clamp-2 break-words"
+        class="text-xs font-semibold line-clamp-2 wrap-break-word"
         :class="ancha ? '' : 'hyphens-auto'"
         :title="name"
         >{{ name }}</span

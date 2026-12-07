@@ -51,7 +51,7 @@ const resumen = computed(() => {
         <component
           :is="fichaDeFila(fila.entry, gameData.fichaBase) ? 'router-link' : 'div'"
           :to="fichaDeFila(fila.entry, gameData.fichaBase) ?? undefined"
-          class="flex items-center gap-2 p-1.5 pr-2 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-150 hover:dark:bg-gray-700 text-xs"
+          class="flex items-center gap-2 p-1.5 pr-2 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-150 dark:hover:bg-gray-700 text-xs"
         >
           <base-sprite
             :src="spriteUrl(fila.entry.spriteId)"

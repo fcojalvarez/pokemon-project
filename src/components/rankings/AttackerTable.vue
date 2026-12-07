@@ -98,7 +98,7 @@ const ordenar = (metrica) => {
           -->
           <th scope="col" class="px-3 py-2 font-semibold">
             <span class="flex">
-              <span class="w-[14rem] shrink-0">{{ $t('top.pokemonColumn') }}</span>
+              <span class="w-56 shrink-0">{{ $t('top.pokemonColumn') }}</span>
               <span>{{ $t('top.moves') }}</span>
             </span>
           </th>
@@ -116,7 +116,7 @@ const ordenar = (metrica) => {
                 :class="
                   sortBy === metrica
                     ? 'text-gray-900 dark:text-gray-100'
-                    : 'hover:text-gray-900 hover:dark:text-gray-100'
+                    : 'hover:text-gray-900 dark:hover:text-gray-100'
                 "
                 :title="$t(`top.${metrica}Help`)"
                 @click="ordenar(metrica)"
@@ -162,7 +162,7 @@ const ordenar = (metrica) => {
           :class="
             row.fantasma
               ? 'outline-2 outline-dashed -outline-offset-2 outline-blue-500 dark:outline-blue-400 bg-blue-50/60 dark:bg-blue-950/30'
-              : 'even:bg-gray-50 dark:even:bg-gray-800/40 hover:bg-gray-150 hover:dark:bg-gray-800'
+              : 'even:bg-gray-50 dark:even:bg-gray-800/40 hover:bg-gray-150 dark:hover:bg-gray-800'
           "
         >
           <td
@@ -190,7 +190,7 @@ const ordenar = (metrica) => {
                 filas, los ataques empiecen a la misma altura.
               -->
               <div class="min-w-0 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span class="min-w-[10.5rem] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span class="min-w-42 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <router-link
                     v-if="row.dex && !row.fantasma"
                     :to="fichaDe(row)"
@@ -309,7 +309,7 @@ const ordenar = (metrica) => {
               <button
                 v-if="row.fantasma"
                 type="button"
-                class="zona-tactil relative z-10 w-6 h-6 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-700"
+                class="zona-tactil relative z-10 w-6 h-6 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
                 :aria-label="$t('top.probar.remove', { name: localName(row) })"
                 :title="$t('top.probar.remove', { name: localName(row) })"
                 @click="emit('quitar-fantasma')"
@@ -319,7 +319,7 @@ const ordenar = (metrica) => {
               <button
                 v-else-if="probar && row.fast"
                 type="button"
-                class="zona-tactil relative z-10 w-6 h-6 grid place-items-center rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-700"
+                class="zona-tactil relative z-10 w-6 h-6 grid place-items-center rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
                 :aria-label="$t('top.probar.button', { name: localName(row) })"
                 :title="$t('top.probar.button', { name: localName(row) })"
                 @click="emit('probar', row)"

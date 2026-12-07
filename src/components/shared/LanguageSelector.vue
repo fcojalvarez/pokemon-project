@@ -93,7 +93,7 @@ useDetectOutsideClick(root, () => close({ restoreFocus: false }))
         ref="lista"
         role="menu"
         :aria-label="$t('language.label')"
-        class="idiomas-lista absolute bottom-full left-0 mb-2 z-10 min-w-[9.5rem] p-1.5 rounded-xl border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-900 shadow-md"
+        class="idiomas-lista absolute bottom-full left-0 mb-2 z-10 min-w-38 p-1.5 rounded-xl border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-900 shadow-md"
       >
         <li
           v-for="(locale, i) in LOCALES"
@@ -107,7 +107,7 @@ useDetectOutsideClick(root, () => close({ restoreFocus: false }))
             role="menuitemradio"
             :aria-checked="locale === actual"
             :lang="locale"
-            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 transition-colors hover:bg-gray-150 hover:dark:bg-gray-700 focus-visible:bg-gray-150 focus-visible:dark:bg-gray-700"
+            class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-left text-gray-800 dark:text-gray-200 transition-colors hover:bg-gray-150 dark:hover:bg-gray-700 focus-visible:bg-gray-150 dark:focus-visible:bg-gray-700"
             :class="{ 'font-semibold': locale === actual }"
             @click="elegir(locale)"
           >

@@ -21,7 +21,7 @@ const toggleDarkMode = () => mainStore.setDarkMode(!isDarkMode.value)
     type="button"
     :aria-pressed="isDarkMode"
     :aria-label="$t('a11y.darkModeToggle')"
-    class="flex justify-center items-center w-11 rounded-xl text-gray-500 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-800 transition-colors"
+    class="flex justify-center items-center w-11 rounded-xl text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
     @click="toggleDarkMode"
   >
     <base-icon :stroke-width="1.5" height="24" width="24" color="currentColor" :d="icon" />

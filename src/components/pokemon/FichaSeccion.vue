@@ -42,7 +42,7 @@ const icono = computed(() => ICONOS[props.id] ?? null)
     El id y el tabindex dejan saltar aquí con un enlace a #ficha-…: el
     scroll-mt deja la sección por debajo de la cabecera fija.
   -->
-  <base-card :id="`ficha-${id}`" tabindex="-1" padding="" class="scroll-mt-28 focus:outline-none">
+  <base-card :id="`ficha-${id}`" tabindex="-1" padding="" class="scroll-mt-28 focus:outline-hidden">
     <h2 class="relative text-sm font-bold">
       <span v-if="esEscritorio" class="flex items-center gap-2 px-4 pt-4">
         <span
@@ -71,7 +71,7 @@ const icono = computed(() => ICONOS[props.id] ?? null)
       <button
         v-else
         type="button"
-        class="w-full flex items-center gap-3 px-4 py-3.5 text-left rounded-xl hover:bg-gray-50 hover:dark:bg-gray-800/60"
+        class="w-full flex items-center gap-3 px-4 py-3.5 text-left rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/60"
         :aria-expanded="abierta"
         :aria-controls="panelId"
         @click="alternar(id)"

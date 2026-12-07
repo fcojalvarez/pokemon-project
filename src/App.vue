@@ -37,7 +37,7 @@ const saltarAlContenido = (event) => {
   >
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-white focus:text-gray-900 focus:shadow-md"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-70 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-white focus:text-gray-900 focus:shadow-md"
       @click="saltarAlContenido"
     >
       {{ $t('a11y.skipToContent') }}
@@ -63,7 +63,7 @@ const saltarAlContenido = (event) => {
       se veía abajo mientras cargaba (los esqueletos son más cortos que lo de
       verdad) y daba un salto al llegar los datos.
     -->
-    <main id="contenido" tabindex="-1" class="min-h-screen mb-4 focus:outline-none">
+    <main id="contenido" tabindex="-1" class="min-h-screen mb-4 focus:outline-hidden">
       <RouterView />
     </main>
 

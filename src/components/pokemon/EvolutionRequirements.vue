@@ -94,7 +94,7 @@ const hayAlgo = computed(() => {
           v-if="OBJETOS[objeto]"
           :src="OBJETOS[objeto]"
           alt=""
-          class="w-3.5 h-3.5 drop-shadow icono"
+          class="w-3.5 h-3.5 drop-shadow-sm icono"
         />
         <!-- Cuántos, si es más de uno: 999 monedas para Gimmighoul. -->
         <template v-if="req.item_cost">×{{ req.item_cost }}</template>
