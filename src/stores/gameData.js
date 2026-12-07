@@ -339,7 +339,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     status.value = 'loading'
     error.value = null
 
-    let datos = null
+    let datos
     try {
       datos = await desdeSupabase(aplicar)
       origen.value = 'supabase'
@@ -396,7 +396,7 @@ export const useGameDataStore = defineStore('gameData', () => {
       }
       try {
         fila ??= (await desdeFicheros([nombre]))[nombre]
-      } catch (err) {
+      } catch {
         // Se podrá volver a intentar: sin esto, un fallo de red dejaba la
         // sección sin datos hasta recargar.
         pendientes[nombre] = null
