@@ -22,13 +22,16 @@ export const esApp = Capacitor.isNativePlatform()
 
 const Actualizador = registerPlugin('Actualizador')
 
-/** Lo que hay instalado: { build, version }. build 0 si no se sabe. */
+/**
+ * Lo que hay instalado: { build, version, sdk }. build 0 si no se sabe; sdk,
+ * la versión de Android (null en apps anteriores a que el plugin la diera).
+ */
 export async function instalada() {
   try {
-    const { build, version } = await Actualizador.info()
-    return { build: Number(build) || 0, version: version ?? null }
+    const { build, version, sdk } = await Actualizador.info()
+    return { build: Number(build) || 0, version: version ?? null, sdk: Number(sdk) || null }
   } catch {
-    return { build: 0, version: null }
+    return { build: 0, version: null, sdk: null }
   }
 }
 
@@ -43,12 +46,15 @@ export function leerRelease(release) {
   const apk = release?.assets?.find((a) => a.name?.toLowerCase().endsWith('.apk'))
   if (!etiqueta || !apk) return null
   const digest = typeof apk.digest === 'string' ? apk.digest.match(/^sha256:([0-9a-f]{64})$/i) : null
+  // El Android mínimo que pide el APK, que apk.yml escribe en las notas.
+  const minSdk = typeof release.body === 'string' ? release.body.match(/minSdk:\s*(\d+)/) : null
   return {
     version: etiqueta[1],
     build: Number(etiqueta[2]),
     url: apk.browser_download_url,
     tamano: apk.size ?? 0,
     sha256: digest ? digest[1] : null,
+    minSdk: minSdk ? Number(minSdk[1]) : null,
     pagina: release.html_url ?? PAGINA_VERSIONES
   }
 }
@@ -71,10 +77,20 @@ export async function ultimaRelease() {
   }
 }
 
-/** La Release si es más nueva que lo instalado; si no, null. */
+/**
+ * ¿Hay que ofrecer esta Release? Si es más nueva y el móvil la puede
+ * instalar: con Capacitor 9 el mínimo pasó a Android 8 (SDK 26), y ofrecerle
+ * a un Android 7 un APK que el instalador rechaza no sirve de nada.
+ */
+export function esActualizable(ultima, actual) {
+  if (!ultima || ultima.build <= actual.build) return false
+  return !(ultima.minSdk && actual.sdk && actual.sdk < ultima.minSdk)
+}
+
+/** La Release si es más nueva que lo instalado y se puede instalar; si no, null. */
 export async function buscarNueva() {
   const [ultima, actual] = await Promise.all([ultimaRelease(), instalada()])
-  return ultima && ultima.build > actual.build ? ultima : null
+  return esActualizable(ultima, actual) ? ultima : null
 }
 
 /**

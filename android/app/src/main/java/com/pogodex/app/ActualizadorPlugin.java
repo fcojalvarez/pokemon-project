@@ -38,7 +38,7 @@ public class ActualizadorPlugin extends Plugin {
     private static final String CARPETA = "actualizaciones";
     private static final String SOLO_DE = "https://github.com/";
 
-    /** versionCode (el número de build) y versionName instalados. */
+    /** versionCode (el número de build), versionName y la versión de Android (SDK). */
     @PluginMethod
     public void info(PluginCall call) {
         try {
@@ -50,6 +50,7 @@ public class ActualizadorPlugin extends Plugin {
             JSObject ret = new JSObject();
             ret.put("build", build);
             ret.put("version", pi.versionName);
+            ret.put("sdk", Build.VERSION.SDK_INT);
             call.resolve(ret);
         } catch (Exception e) {
             call.reject("No se pudo leer la versión instalada", e);

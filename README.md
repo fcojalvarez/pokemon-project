@@ -7,7 +7,7 @@ Es una PWA: se puede instalar en el móvil y sigue siendo útil sin cobertura.
 
 ## Requisitos
 
-- Node 22+ y `pnpm` (la versión la fija `packageManager` en `package.json`)
+- Node 24+ y `pnpm` (la versión la fija `packageManager` en `package.json`)
 - Un proyecto de Supabase con la tabla `pokemons`
 
 ## Configuración
@@ -55,6 +55,9 @@ Supabase.
 - **Firma:** siempre con la misma clave, en los secretos `ANDROID_KEYSTORE_BASE64` (el `.p12` en
   base64) y `ANDROID_KEYSTORE_PASSWORD`. **No se puede perder:** con otra clave Android no deja
   instalar encima y hay que desinstalar. Guarda una copia fuera del ordenador.
+- **Requisitos:** Android 8.0 o superior (minSdk 26, desde Capacitor 9) y SDK 37. Las notas de
+  cada Release llevan `minSdk: N`, y la app no ofrece un APK que el móvil no pueda instalar.
+  `tests.yml` compila el APK (debug, sin firmar) en cada subida y PR.
 - **En local** (con Android Studio): `pnpm android` y luego abrir `android/` en Android Studio. Sin
   la clave, la versión release se firma con la de depuración.
 - **Diferencias con la web:** no hay service worker ni avisos push (el WebView de Android no los
