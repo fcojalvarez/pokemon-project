@@ -1,0 +1,52 @@
+# Lint, tests y build en cada subida y en cada PR.
+#
+# Hasta ahora nada los pasaba en CI: un fallo solo se veía si alguien los
+# lanzaba a mano. No lleva secretos: los tests usan credenciales de mentira
+# (vitest.config.js) y ninguno llama a la red.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    # Los commits del propio bot (versión, respaldo de datos) no tocan código.
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Sin `version`: la lee de `packageManager` en package.json.
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Sin --fix: aquí solo se comprueba.
+      - run: pnpm exec eslint .
+
+      - run: pnpm test
+
+      - name: Build
+        env:
+          VITE_BASE_SUPABASE_URL: http://localhost:54321
+          VITE_BASE_SUPABASE_KEY: clave-de-prueba
+        run: pnpm build
