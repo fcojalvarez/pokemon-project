@@ -15,6 +15,7 @@
  */
 import { plainText, translateGameText } from '../../src/utils/gameText.js'
 import { parseEventName } from '../../src/utils/eventName.js'
+import { TEMPORADAS } from '../../src/utils/traduccionReglas.js'
 
 /** Ni números sueltos ni símbolos: eso no hay que mandarlo a traducir. */
 const tieneLetras = (texto) => /\p{L}{2,}/u.test(texto)
@@ -32,7 +33,14 @@ const tieneLetras = (texto) => /\p{L}{2,}/u.test(texto)
  * @returns {string[]} sin repetir, en el orden en que aparecen
  */
 export function textosPendientes({ events = [], research = [] }, contexto) {
-  const { texts, memoria, tiposConocidos, nombresConocidos } = contexto
+  const {
+    texts,
+    memoria,
+    tiposConocidos,
+    nombresConocidos,
+    reglas = () => null,
+    conBonusOficial = new Set()
+  } = contexto
   const vistos = new Set()
   const salida = []
 
@@ -43,6 +51,8 @@ export function textosPendientes({ events = [], research = [] }, contexto) {
     vistos.add(limpio)
     if (memoria[limpio]) return
     if (frasesDelJuego && translateGameText(limpio, texts) !== limpio) return
+    // Lo que traducen las reglas lo traduce la app sola, al vuelo.
+    if (reglas(limpio)) return
     salida.push(limpio)
   }
 
@@ -56,6 +66,9 @@ export function textosPendientes({ events = [], research = [] }, contexto) {
 
     const extra = evento.extraData ?? {}
     anadir(extra.spotlight?.bonus, { frasesDelJuego: true })
+    // Con la noticia oficial, la app enseña sus bonus (ya en español) y no los
+    // de LeekDuck, ni sus notas: no hay nada que traducir.
+    if (conBonusOficial.has(evento.eventID)) continue
     for (const bonus of extra.communityday?.bonuses ?? []) anadir(bonus?.text, { frasesDelJuego: true })
     for (const nota of extra.communityday?.bonusDisclaimers ?? []) anadir(nota, { frasesDelJuego: true })
   }
@@ -88,12 +101,12 @@ const FIJOS = {
   'Master League': 'Liga Master Ball',
   'Little Cup': 'Copa Chica',
   // Temporadas: el nombre oficial, que no siempre es la traducción literal.
-  'Twilight Trails': 'Caminos crepusculares',
+  ...TEMPORADAS,
   'Field Research': 'Investigación de campo',
   'Special Research': 'Investigación especial',
   'Timed Research': 'Investigación temporal',
   'Collection Challenge': 'Desafío de colección',
-  'GO Pass': 'Pase GO',
+  'GO Pass': 'Pase de GO',
   Stardust: 'Polvos estelares',
   Candy: 'Caramelos',
   'Candy XL': 'Caramelos XL',
@@ -220,6 +233,65 @@ export function leerRespuesta(respuesta, pedidos) {
 }
 
 /**
+ * Clave con la que se comparan las frases oficiales y los textos de LeekDuck,
+ * que las copia casi tal cual: sin mayúsculas, «2x» igual que «2×», comillas
+ * rectas y sin el punto ni los asteriscos del final.
+ */
+export function claveOficial(texto) {
+  return String(texto ?? '')
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/(\d)\s*[x×](?=\s)/g, '$1×')
+    .replace(/\s+/g, ' ')
+    .replace(/[\s.*†]+$/, '')
+    .trim()
+}
+
+/** Índice clave → español de las frases oficiales (ver paresOficiales). */
+export function indiceOficial(pares = {}) {
+  const indice = new Map()
+  for (const [ingles, espanol] of Object.entries(pares)) {
+    indice.set(claveOficial(ingles), String(espanol).replace(/[\s*†]+$/, ''))
+  }
+  return indice
+}
+
+/**
+ * La traducción oficial de un texto de LeekDuck, sacada de las noticias de
+ * pokemongo.com en los dos idiomas, o null si no la hay.
+ *
+ *   - La frase entera, si la noticia la trae («Trades made will require 50%
+ *     less Stardust*»). Los asteriscos del original se conservan.
+ *   - Los títulos de la Liga Combates GO, pieza a pieza: «Great League: Mega
+ *     Edition and Holiday Cup: Great League Edition | Daydream Destinations»
+ *     sale de las copas que la noticia de la temporada lista una por una.
+ *     O todas las piezas tienen traducción oficial, o no se traduce.
+ *
+ * @param {string} texto
+ * @param {Map<string, string>} indice lo que devuelve indiceOficial
+ */
+export function traduccionOficial(texto, indice) {
+  if (!indice?.size || typeof texto !== 'string') return null
+  const marcas = /[*†]*$/.exec(texto.trim())[0]
+  const entera = indice.get(claveOficial(texto))
+  if (entera) return `${entera}${marcas}`
+
+  const liga = /^(.+?)\s*\|\s*(.+)$/.exec(texto.trim())
+  if (!liga) return null
+  const [, copas, temporada] = liga
+  const temporadaEs =
+    TEMPORADAS[temporada] ??
+    indice.get(claveOficial(`GO Battle League: ${temporada}`))?.replace(/^Liga Combates GO:\s*/, '')
+  if (!temporadaEs) return null
+  const piezas = copas.split(/\s*,\s*and\s+|\s*,\s*|\s+and\s+/).filter(Boolean)
+  const piezasEs = piezas.map((pieza) => indice.get(claveOficial(pieza)) ?? FIJOS[pieza] ?? null)
+  if (!piezasEs.length || piezasEs.some((pieza) => !pieza)) return null
+  const lista =
+    piezasEs.length > 1 ? `${piezasEs.slice(0, -1).join(', ')} y ${piezasEs.at(-1)}` : piezasEs[0]
+  return `${lista} | ${temporadaEs}`
+}
+
+/**
  * Memoria con las traducciones nuevas añadidas.
  *
  * Nunca pisa una que ya estuviera: las corregidas a mano (`origen: 'manual'`)
@@ -228,9 +300,14 @@ export function leerRespuesta(respuesta, pedidos) {
  */
 export function fusionar(memoria, nuevas, { modelo, fecha }) {
   const salida = { ...memoria }
-  for (const [original, texto] of nuevas) {
+  for (const [original, nueva] of nuevas) {
     if (salida[original]) continue
-    salida[original] = { texto, origen: 'gemini', modelo, fecha }
+    // Las oficiales llegan como { texto, origen: 'oficial' }; las de Gemini,
+    // como texto suelto.
+    salida[original] =
+      typeof nueva === 'string'
+        ? { texto: nueva, origen: 'gemini', modelo, fecha }
+        : { texto: nueva.texto, origen: nueva.origen, fecha }
   }
   return salida
 }

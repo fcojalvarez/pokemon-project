@@ -1,8 +1,19 @@
 /**
- * Traduce con Gemini lo que LeekDuck publica en inglés y la app no sabe
- * traducir sola (títulos de evento con nombre propio, bonificaciones y tareas
- * que no están entre las frases del juego), y lo guarda en la tabla
- * `game_data` de Supabase, fila `traducciones`, que la app lee con el resto.
+ * Traduce lo que LeekDuck publica en inglés y la app no sabe traducir sola, y
+ * lo guarda en la tabla `game_data` de Supabase, fila `traducciones`, que la
+ * app lee con el resto.
+ *
+ * La IA es el último recurso. Antes, sin red ni coste:
+ *
+ *   1. Las frases del juego y las reglas de src/utils/traduccionReglas.js: eso
+ *      lo traduce la app al vuelo y aquí ni se mira.
+ *   2. Los eventos con noticia oficial: la app enseña los bonus de la noticia,
+ *      así que los de LeekDuck no hacen falta.
+ *   3. Las frases oficiales de pokemongo.com en inglés y español (fila
+ *      `oficiales`, de `pnpm noticias`): se guardan con `origen: 'oficial'`.
+ *
+ * Solo lo que queda (títulos con nombre propio nuevos, notas largas) va a
+ * Gemini.
  *
  *   pnpm traducir            traduce lo que falte y lo sube
  *   pnpm traducir --dry-run  dice qué traduciría; ni llama a Gemini ni escribe
@@ -21,11 +32,14 @@ import { FEEDS } from '../src/utils/liveFeed.js'
 import {
   fusionar,
   glosario,
+  indiceOficial,
   leerRespuesta,
   lotes,
   peticionGemini,
-  textosPendientes
+  textosPendientes,
+  traduccionOficial
 } from './lib/traducciones.mjs'
+import { traducirPorReglas } from '../src/utils/traduccionReglas.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SECO = process.argv.includes('--dry-run')
@@ -41,7 +55,12 @@ const FUENTES = { events: FEEDS.events, research: FEEDS.research }
 const MAXIMO = 200
 const POR_LOTE = 40
 
-const MODELO = process.env.GEMINI_MODEL || 'gemini-3.6-flash'
+/**
+ * El alias que Google mantiene apuntando a su último Flash estable. Un nombre
+ * fijo deja de existir cuando lo retiran (y la API responde 404), así que el
+ * workflow se rompía solo cada pocos meses. GEMINI_MODEL lo cambia si hace falta.
+ */
+const MODELO = process.env.GEMINI_MODEL || 'gemini-flash-latest'
 
 const leerJson = async (relativa) => JSON.parse(await fs.readFile(path.join(ROOT, relativa), 'utf8'))
 
@@ -85,11 +104,11 @@ async function main() {
   await loadEnv()
 
   if (!SECO) {
-    const faltan = ['SUPABASE_DB_URL', 'GEMINI_API_KEY'].filter((nombre) => !process.env[nombre])
-    if (faltan.length) {
+    // GEMINI_API_KEY ya no es imprescindible: sin ella se guarda lo oficial.
+    if (!process.env.SUPABASE_DB_URL) {
       throw new Error(
-        `falta ${faltan.join(' y ')}. En CI vienen de los secretos del repositorio; ` +
-          'comprueba que están puestos y que el workflow se los pasa al paso.'
+        'falta SUPABASE_DB_URL. En CI viene de los secretos del repositorio; ' +
+          'comprueba que está puesto y que el workflow se lo pasa al paso.'
       )
     }
   }
@@ -105,16 +124,21 @@ async function main() {
   let client = null
   let texts
   let memoria = {}
+  let oficiales = new Map()
+  let conBonusOficial = new Set()
   if (process.env.SUPABASE_DB_URL) {
     const { default: pg } = await import('pg')
     client = new pg.Client({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false } })
     await client.connect()
     const { rows } = await client.query(
-      `SELECT name, payload FROM public.game_data WHERE name IN ('texts', 'traducciones')`
+      `SELECT name, payload FROM public.game_data
+        WHERE name IN ('texts', 'traducciones', 'oficiales', 'noticias')`
     )
     const fila = Object.fromEntries(rows.map((uno) => [uno.name, uno.payload]))
     texts = fila.texts
     memoria = fila.traducciones?.es ?? {}
+    oficiales = indiceOficial(fila.oficiales?.pares)
+    conBonusOficial = new Set(Object.keys(fila.noticias?.bonus ?? {}))
   }
   if (!texts) texts = await leerJson('public/data/texts.json')
 
@@ -125,14 +149,46 @@ async function main() {
         texts,
         memoria,
         tiposConocidos: new Set(Object.keys(es.events?.types ?? {})),
-        nombresConocidos: new Set(Object.keys(es.events?.names ?? {}))
+        nombresConocidos: new Set(Object.keys(es.events?.names ?? {})),
+        reglas: (texto) => traducirPorReglas(texto, { texts, tipo: (en) => es.types?.[en.toLowerCase()] }),
+        conBonusOficial
       }
     )
     console.log(`  ${Object.keys(memoria).length} ya en la memoria, ${pendientes.length} por traducir`)
-
     if (!pendientes.length) return
-    const ahora = pendientes.slice(0, MAXIMO)
-    if (pendientes.length > MAXIMO) {
+
+    // Primero lo que tiene traducción oficial; a Gemini, solo el resto.
+    const deNoticias = new Map()
+    for (const texto of pendientes) {
+      const oficial = traduccionOficial(texto, oficiales)
+      if (oficial) deNoticias.set(texto, { texto: oficial, origen: 'oficial' })
+    }
+    const paraGemini = pendientes.filter((texto) => !deNoticias.has(texto))
+    console.log(`  ${deNoticias.size} con traducción oficial, ${paraGemini.length} para Gemini`)
+    for (const [original, { texto }] of deNoticias) console.log(`    · ${original}  →  ${texto}`)
+
+    const guardar = async (nuevas) => {
+      const payload = { es: fusionar(memoria, nuevas, { modelo: MODELO, fecha: new Date().toISOString() }) }
+      const json = JSON.stringify(payload)
+      await client.query(
+        `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)
+              VALUES ('traducciones', $1::jsonb, $2, now(), now())
+         ON CONFLICT (name) DO UPDATE
+                SET payload = EXCLUDED.payload,
+                    bytes = EXCLUDED.bytes,
+                    generated_at = EXCLUDED.generated_at,
+                    updated_at = now()`,
+        [json, json.length]
+      )
+      console.log(`  traducciones  ${Object.keys(payload.es).length} en total, ${(json.length / 1024).toFixed(1)} KB subidos a Supabase`)
+    }
+
+    if (!paraGemini.length) {
+      if (!SECO && deNoticias.size) await guardar(deNoticias)
+      return
+    }
+    const ahora = paraGemini.slice(0, MAXIMO)
+    if (paraGemini.length > MAXIMO) {
       console.log(`  se traducen ${MAXIMO}; el resto, en las siguientes pasadas`)
     }
 
@@ -140,9 +196,16 @@ async function main() {
       for (const texto of ahora) console.log(`    · ${texto}`)
       return
     }
+    // Sin clave de Gemini se guarda lo oficial y el resto espera: mejor que
+    // no guardar nada.
+    if (!process.env.GEMINI_API_KEY) {
+      console.log('  GEMINI_API_KEY sin definir: se guarda solo lo oficial')
+      if (deNoticias.size) await guardar(deNoticias)
+      return
+    }
 
     const pares = glosario(en, es)
-    const nuevas = new Map()
+    const nuevas = new Map(deNoticias)
     let soloPasajeros = true
     for (const [indice, lote] of lotes(ahora, POR_LOTE).entries()) {
       try {
@@ -160,7 +223,9 @@ async function main() {
       }
     }
 
-    if (!nuevas.size && soloPasajeros) {
+    const deGemini = nuevas.size - deNoticias.size
+    if (!deGemini && soloPasajeros) {
+      if (deNoticias.size) await guardar(deNoticias)
       // Gemini saturado o con la cuota agotada: no es un fallo nuestro y no se
       // pierde nada, los textos siguen pendientes para la próxima pasada.
       const aviso = 'Gemini no está disponible ahora mismo; se reintenta en la próxima pasada'
@@ -169,23 +234,15 @@ ${aviso}`)
       console.log(`::warning title=pnpm traducir::${aviso}`)
       return
     }
-    if (!nuevas.size) throw new Error('Gemini no ha devuelto ninguna traducción válida')
+    if (!deGemini) {
+      if (deNoticias.size) await guardar(deNoticias)
+      throw new Error('Gemini no ha devuelto ninguna traducción válida')
+    }
 
-    for (const [original, texto] of nuevas) console.log(`    · ${original}  →  ${texto}`)
-
-    const payload = { es: fusionar(memoria, nuevas, { modelo: MODELO, fecha: new Date().toISOString() }) }
-    const json = JSON.stringify(payload)
-    await client.query(
-      `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)
-            VALUES ('traducciones', $1::jsonb, $2, now(), now())
-       ON CONFLICT (name) DO UPDATE
-              SET payload = EXCLUDED.payload,
-                  bytes = EXCLUDED.bytes,
-                  generated_at = EXCLUDED.generated_at,
-                  updated_at = now()`,
-      [json, json.length]
-    )
-    console.log(`  traducciones  ${Object.keys(payload.es).length} en total, ${(json.length / 1024).toFixed(1)} KB subidos a Supabase`)
+    for (const [original, texto] of nuevas) {
+      if (typeof texto === 'string') console.log(`    · ${original}  →  ${texto}`)
+    }
+    await guardar(nuevas)
   } finally {
     await client?.end()
   }

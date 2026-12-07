@@ -10,7 +10,7 @@
  * Es lógica pura (sin red) para poder probarla: si Niantic rehace la web,
  * salta en tests/noticias.spec.js.
  */
-import { aShinyEnTodo, normalizeName } from '../../src/utils/gameText.js'
+import { aShiny, aShinyEnTodo, normalizeName } from '../../src/utils/gameText.js'
 
 const ENTIDADES = {
   '&amp;': '&',
@@ -162,6 +162,42 @@ export function depurar(secciones) {
   })
   // «shiny», no «variocolor», como en el resto de la app.
   return aShinyEnTodo(salida)
+}
+
+/**
+ * Frases oficiales inglés → español sacadas de la misma noticia en los dos
+ * idiomas: títulos de sección y elementos de lista («Holiday Cup: Great League
+ * Edition» → «Copa Festividades: Edición Liga Super Ball»).
+ *
+ * Solo se emparejan las secciones que tienen la misma forma en los dos idiomas
+ * (los mismos bloques, del mismo tipo y en el mismo orden): si una versión
+ * trae un párrafo de más, esa sección no se usa. Los párrafos tampoco, que no
+ * siempre se traducen frase a frase. Va con las noticias leídas tal cual, sin
+ * depurar: depurar quita cosas distintas en cada idioma.
+ *
+ * @returns {[string, string][]} pares [inglés, español]
+ */
+export function paresOficiales(es, en) {
+  const a = es?.secciones ?? []
+  const b = en?.secciones ?? []
+  if (!a.length || a.length !== b.length) return []
+  const salida = []
+  const anadir = (ingles, espanol) => {
+    if (!ingles || !espanol || ingles.length > 200 || ingles === espanol) return
+    salida.push([ingles, aShiny(espanol)])
+  }
+  a.forEach((seccionEs, i) => {
+    const seccionEn = b[i]
+    const misma =
+      seccionEs.bloques.length === seccionEn.bloques.length &&
+      seccionEs.bloques.every((bloque, j) => bloque.t === seccionEn.bloques[j].t)
+    if (!misma) return
+    anadir(seccionEn.titulo, seccionEs.titulo)
+    seccionEs.bloques.forEach((bloque, j) => {
+      if (bloque.t !== 'p') anadir(seccionEn.bloques[j].x, bloque.x)
+    })
+  })
+  return salida
 }
 
 /** Los bonus de la noticia, para enseñarlos en la tarjeta sin abrir el detalle. */
