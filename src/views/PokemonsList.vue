@@ -268,7 +268,7 @@ const seccionActiva = computed(() => {
     <h1 class="sr-only">{{ $t('nav.pokedex') }}</h1>
     <p class="sr-only" role="status">
       <template v-if="searchTerm && !isLoading">{{
-        $tc('a11y.pokemonCount', pokemons.length, { n: pokemons.length })
+        $t('a11y.pokemonCount', { n: pokemons.length }, pokemons.length)
       }}</template>
     </p>
 
@@ -297,7 +297,7 @@ const seccionActiva = computed(() => {
           v-difuminado
           role="group"
           :aria-label="$t('a11y.searchResults')"
-          class="mb-3 px-1 md:px-2 flex gap-2 overflow-x-auto [scrollbar-width:none]"
+          class="mb-3 px-1 md:px-2 flex gap-2 overflow-x-auto scrollbar-none"
         >
           <button
             v-for="opcion in [
@@ -338,7 +338,7 @@ const seccionActiva = computed(() => {
             >
               <router-link
                 :to="item.to"
-                class="flex items-center gap-2.5 px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-150 hover:dark:bg-gray-800"
+                class="flex items-center gap-2.5 px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-gray-150 dark:hover:bg-gray-800"
               >
                 <resultado-ahora :item="item" :seccion="seccionActiva.clave" />
               </router-link>
@@ -371,7 +371,7 @@ const seccionActiva = computed(() => {
               >
                 <item-pokemon-list
                   :pokemon="pokemon"
-                  class="w-full max-w-[8rem] md:max-w-[12rem]"
+                  class="w-full max-w-32 md:max-w-48"
                 />
               </div>
             </template>
@@ -390,7 +390,7 @@ const seccionActiva = computed(() => {
                 class="min-w-0 flex justify-center"
                 aria-hidden="true"
               >
-                <div class="w-full max-w-[8rem] md:max-w-[12rem] p-2">
+                <div class="w-full max-w-32 md:max-w-48 p-2">
                   <div class="w-24 h-24 mx-auto flex items-center justify-center">
                     <div class="w-[76%] h-[76%] rounded-full esqueleto"></div>
                   </div>
@@ -425,7 +425,7 @@ const seccionActiva = computed(() => {
                 <li v-for="p in sugerencias" :key="p.pokemon_id">
                   <router-link
                     :to="`/pokemon/${p.pokemon_id}`"
-                    class="flex flex-col items-center gap-1 p-1 rounded-xl text-xs font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-150 hover:dark:bg-gray-800"
+                    class="flex flex-col items-center gap-1 p-1 rounded-xl text-xs font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-150 dark:hover:bg-gray-800"
                   >
                     <base-sprite :src="spriteUrl(p.pokemon_id)" class="w-14 h-14" />
                     {{ p.name }}

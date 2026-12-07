@@ -11,3 +11,15 @@ updates:
     groups:
       actions:
         patterns: ['*']
+
+  # Las dependencias de npm: un PR al mes con todos los parches y menores
+  # juntos (tests.yml los comprueba). Las mayores, cada una en el suyo, que
+  # suelen pedir cambios (vue-i18n 11 quitó tc, web-push 4 el export por
+  # defecto…).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      menores:
+        update-types: [minor, patch]

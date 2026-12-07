@@ -208,7 +208,7 @@ const rarityOptions = computed(() => [
                 'zona-tactil flex items-center gap-1 px-2 py-1 text-mini rounded-xl border transition-colors',
                 filters.types.includes(type)
                   ? 'tinte-tipo font-semibold text-gray-900 dark:text-white'
-                  : 'bg-white dark:bg-gray-900 border-gray-400 text-gray-600 dark:text-gray-300 hover:bg-gray-150 hover:dark:bg-gray-800'
+                  : 'bg-white dark:bg-gray-900 border-gray-400 text-gray-600 dark:text-gray-300 hover:bg-gray-150 dark:hover:bg-gray-800'
               ]"
               @click="toggleType(type)"
             >

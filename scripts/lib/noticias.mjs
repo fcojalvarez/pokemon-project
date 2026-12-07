@@ -10,7 +10,7 @@
  * Es lógica pura (sin red) para poder probarla: si Niantic rehace la web,
  * salta en tests/noticias.spec.js.
  */
-import { aShinyEnTodo, normalizeName } from '../../src/utils/gameText.js'
+import { aShiny, aShinyEnTodo, normalizeName } from '../../src/utils/gameText.js'
 
 const ENTIDADES = {
   '&amp;': '&',
@@ -164,6 +164,42 @@ export function depurar(secciones) {
   return aShinyEnTodo(salida)
 }
 
+/**
+ * Frases oficiales inglés → español sacadas de la misma noticia en los dos
+ * idiomas: títulos de sección y elementos de lista («Holiday Cup: Great League
+ * Edition» → «Copa Festividades: Edición Liga Super Ball»).
+ *
+ * Solo se emparejan las secciones que tienen la misma forma en los dos idiomas
+ * (los mismos bloques, del mismo tipo y en el mismo orden): si una versión
+ * trae un párrafo de más, esa sección no se usa. Los párrafos tampoco, que no
+ * siempre se traducen frase a frase. Va con las noticias leídas tal cual, sin
+ * depurar: depurar quita cosas distintas en cada idioma.
+ *
+ * @returns {[string, string][]} pares [inglés, español]
+ */
+export function paresOficiales(es, en) {
+  const a = es?.secciones ?? []
+  const b = en?.secciones ?? []
+  if (!a.length || a.length !== b.length) return []
+  const salida = []
+  const anadir = (ingles, espanol) => {
+    if (!ingles || !espanol || ingles.length > 200 || ingles === espanol) return
+    salida.push([ingles, aShiny(espanol)])
+  }
+  a.forEach((seccionEs, i) => {
+    const seccionEn = b[i]
+    const misma =
+      seccionEs.bloques.length === seccionEn.bloques.length &&
+      seccionEs.bloques.every((bloque, j) => bloque.t === seccionEn.bloques[j].t)
+    if (!misma) return
+    anadir(seccionEn.titulo, seccionEs.titulo)
+    seccionEs.bloques.forEach((bloque, j) => {
+      if (bloque.t !== 'p') anadir(seccionEn.bloques[j].x, bloque.x)
+    })
+  })
+  return salida
+}
+
 /** Los bonus de la noticia, para enseñarlos en la tarjeta sin abrir el detalle. */
 export function bonusDe(noticia) {
   return (noticia?.secciones ?? [])
@@ -240,6 +276,52 @@ export function palabras(textoLibre) {
   return salida
 }
 
+const MESES = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december'
+]
+
+/**
+ * Los meses y los años que nombra un identificador. `palabras` los quita a
+ * propósito (no distinguen un evento de otro), pero sí distinguen el Día de la
+ * Comunidad de diciembre del de enero: sin esto, el de enero de 2027 se
+ * quedaba con la noticia de diciembre de 2026 y enseñaba sus bonus.
+ *
+ * Entiende «december-2026», «communityday2027» y fechas «2027-01-12».
+ */
+export function fechasDe(textoLibre) {
+  const texto = String(textoLibre ?? '').toLowerCase()
+  const meses = new Set()
+  const anios = new Set()
+  for (const [, anio, mes] of texto.matchAll(/(20\d\d)-(\d\d)-\d\d/g)) {
+    anios.add(anio)
+    const indice = Number(mes) - 1
+    if (MESES[indice]) meses.add(MESES[indice])
+  }
+  for (const [anio] of texto.matchAll(/(?<!\d)20\d\d(?!\d)/g)) anios.add(anio)
+  for (const trozo of texto.split(/[^a-z]+/)) if (MESES.includes(trozo)) meses.add(trozo)
+  return { meses, anios }
+}
+
+/**
+ * Si los dos nombran mes (o año), tiene que haber alguno en común. Si uno de
+ * los dos no lo dice, no hay nada que contradecir.
+ */
+export function fechasCompatibles(a, b) {
+  const choca = (x, y) => x.size && y.size && ![...x].some((v) => y.has(v))
+  return !choca(a.meses, b.meses) && !choca(a.anios, b.anios)
+}
+
 const dice = (a, b) => {
   if (!a.size || !b.size) return 0
   let comunes = 0
@@ -270,6 +352,7 @@ export function asociarEventos(eventos, noticias, especies = new Set()) {
     slug,
     n,
     palabras: palabras(slug),
+    fechas: fechasDe(slug),
     contenido: sinTildes(
       `${n.titulo} ${n.secciones
         .map((s) => `${s.titulo} ${s.bloques.map((b) => b.x).join(' ')}`)
@@ -286,18 +369,20 @@ export function asociarEventos(eventos, noticias, especies = new Set()) {
     }
 
     const inicio = evento.start ? new Date(evento.start) : null
-    const aTiempo = (n) => {
+    const publicadaATiempo = (n) => {
       if (!inicio || !n.publicada) return true
       const dias = (inicio - new Date(n.publicada)) / 86_400_000
       return dias >= -1 && dias <= 60
     }
+    const fechas = fechasDe(`${id} ${evento.name ?? ''}`)
+    const aTiempo = (n) => fechasCompatibles(fechas, n.fechas) && publicadaATiempo(n.n)
     const suyas = palabras(`${id} ${evento.name ?? ''}`)
     const pokemon = [...suyas].filter((p) => especies.has(normalizeName(p)))
     const nombraA = (candidata) => pokemon.every((p) => candidata.contenido.includes(p))
 
     let mejor = null
     if (evento.eventType === 'go-battle-league') {
-      const temporada = lista.filter((c) => c.slug.startsWith('go-battle-league') && aTiempo(c.n))
+      const temporada = lista.filter((c) => c.slug.startsWith('go-battle-league') && aTiempo(c))
       mejor =
         temporada.find((c) =>
           [...c.palabras].some((p) => p !== 'battle' && p !== 'league' && suyas.has(p))
@@ -305,7 +390,7 @@ export function asociarEventos(eventos, noticias, especies = new Set()) {
     } else {
       let nota = 0
       for (const c of lista) {
-        if (!aTiempo(c.n) || !nombraA(c)) continue
+        if (!aTiempo(c) || !nombraA(c)) continue
         const d = dice(suyas, c.palabras)
         if (d > nota) {
           nota = d

@@ -92,6 +92,24 @@ describe('a qué evento es cada noticia', () => {
     expect(asociarEventos(eventos, noticias, especies)).toEqual({})
   })
 
+  it('no da la noticia de un mes o un año a un evento de otro', () => {
+    const conFecha = {
+      'community-day-december-2026': noticia('Día de la Comunidad de diciembre', 'Zorua', '2026-11-20T10:00:00Z'),
+      'choose-your-path-daydream-destinations-2026': noticia('Elige tu camino', 'Zorua', '2026-12-01T10:00:00Z')
+    }
+    const eventos = [
+      { eventID: 'december-communityday2026', name: 'December Community Day 2026', start: '2026-12-12T14:00:00' },
+      // Publicada a menos de dos meses y con las mismas palabras: antes se la quedaba.
+      { eventID: 'january-communityday2027', name: 'January Community Day 2027', start: '2027-01-10T14:00:00' },
+      { eventID: 'choose-your-path-daydream-destinations-2026-12-15', start: '2026-12-15T10:00:00' },
+      { eventID: 'choose-your-path-daydream-destinations-2027-01-12', start: '2027-01-12T10:00:00' }
+    ]
+    expect(asociarEventos(eventos, conFecha, especies)).toEqual({
+      'december-communityday2026': 'community-day-december-2026',
+      'choose-your-path-daydream-destinations-2026-12-15': 'choose-your-path-daydream-destinations-2026'
+    })
+  })
+
   it('separa las palabras que LeekDuck escribe pegadas y quita las que no distinguen', () => {
     // «communityday2026»: comunidad por un lado, el año fuera; «day» y los
     // meses no distinguen un evento de otro.

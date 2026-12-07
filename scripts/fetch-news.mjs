@@ -17,7 +17,7 @@
  */
 import fs from 'node:fs/promises'
 import { loadEnv } from './lib/env.mjs'
-import { asociarEventos, bonusDe, depurar, leerNoticia, slugsDePortada } from './lib/noticias.mjs'
+import { asociarEventos, bonusDe, depurar, leerNoticia, paresOficiales, slugsDePortada } from './lib/noticias.mjs'
 import { normalizeName } from '../src/utils/gameText.js'
 import { FEEDS } from '../src/utils/liveFeed.js'
 
@@ -25,6 +25,8 @@ const SECO = process.argv.includes('--dry-run')
 const WEB = 'https://pokemongo.com'
 const EVENTOS = FEEDS.events
 const RELEER_DIAS = 21
+/** Tope de frases oficiales guardadas: se quedan las más recientes. */
+const MAX_PARES = 4000
 
 const CABECERAS = {
   'user-agent':
@@ -58,18 +60,27 @@ async function main() {
   // Lo que ya había, para no releer lo que no cambia.
   let client = null
   let guardado = { noticias: {} }
+  let paresPrevios = {}
   if (process.env.SUPABASE_DB_URL) {
     const { default: pg } = await import('pg')
     client = new pg.Client({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false } })
     await client.connect()
-    const { rows } = await client.query(`SELECT payload FROM public.game_data WHERE name = 'noticias'`)
-    guardado = rows[0]?.payload ?? guardado
+    const { rows } = await client.query(
+      `SELECT name, payload FROM public.game_data WHERE name IN ('noticias', 'oficiales')`
+    )
+    const fila = Object.fromEntries(rows.map((uno) => [uno.name, uno.payload]))
+    guardado = fila.noticias ?? guardado
+    paresPrevios = fila.oficiales?.pares ?? {}
   }
 
   try {
     const ahora = Date.now()
     const noticias = {}
     let leidas = 0
+    // Frases oficiales inglés → español (ver paresOficiales). `pnpm traducir`
+    // las usa antes que a Gemini: «Holiday Cup» es «Copa Festividades», y eso
+    // no lo adivina nadie.
+    const pares = new Map()
     for (const slug of slugs) {
       const previa = guardado.noticias?.[slug]
       const publicada = previa?.es?.publicada ? new Date(previa.es.publicada).getTime() : 0
@@ -84,6 +95,7 @@ async function main() {
         await esperar(400)
         const en = leerNoticia(await bajar(`${WEB}/en/news/${slug}`))
         await esperar(400)
+        for (const [ingles, espanol] of paresOficiales(es, en)) pares.set(ingles, espanol)
         if (es) {
           noticias[slug] = { es, en: en ?? null }
           leidas++
@@ -118,7 +130,28 @@ async function main() {
     console.log(`  ${Object.keys(eventosANoticia).length} eventos con su noticia oficial (${usadas.size} noticias)`)
     for (const [id, slug] of Object.entries(eventosANoticia)) console.log(`    · ${id}  →  ${slug}`)
 
+    // Las de antes se conservan (la noticia sale de portada, la frase sigue
+    // valiendo); las de hoy, al final, que son las que se quedan con el tope.
+    const todas = { ...paresPrevios }
+    for (const [ingles, espanol] of pares) {
+      delete todas[ingles]
+      todas[ingles] = espanol
+    }
+    const oficiales = Object.fromEntries(Object.entries(todas).slice(-MAX_PARES))
+    console.log(`  ${pares.size} frases oficiales leídas hoy, ${Object.keys(oficiales).length} guardadas`)
+
     if (SECO) return
+    const filaOficiales = JSON.stringify({ actualizado: payload.actualizado, pares: oficiales })
+    await client.query(
+      `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)
+            VALUES ('oficiales', $1::jsonb, $2, now(), now())
+       ON CONFLICT (name) DO UPDATE
+              SET payload = EXCLUDED.payload,
+                  bytes = EXCLUDED.bytes,
+                  generated_at = EXCLUDED.generated_at,
+                  updated_at = now()`,
+      [filaOficiales, filaOficiales.length]
+    )
     const json = JSON.stringify(payload)
     await client.query(
       `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)

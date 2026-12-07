@@ -7,7 +7,7 @@ Es una PWA: se puede instalar en el móvil y sigue siendo útil sin cobertura.
 
 ## Requisitos
 
-- Node 18+ y `pnpm`
+- Node 24+ y `pnpm` (la versión la fija `packageManager` en `package.json`)
 - Un proyecto de Supabase con la tabla `pokemons`
 
 ## Configuración
@@ -55,6 +55,9 @@ Supabase.
 - **Firma:** siempre con la misma clave, en los secretos `ANDROID_KEYSTORE_BASE64` (el `.p12` en
   base64) y `ANDROID_KEYSTORE_PASSWORD`. **No se puede perder:** con otra clave Android no deja
   instalar encima y hay que desinstalar. Guarda una copia fuera del ordenador.
+- **Requisitos:** Android 8.0 o superior (minSdk 26, desde Capacitor 9) y SDK 37. Las notas de
+  cada Release llevan `minSdk: N`, y la app no ofrece un APK que el móvil no pueda instalar.
+  `tests.yml` compila el APK (debug, sin firmar) en cada subida y PR.
 - **En local** (con Android Studio): `pnpm android` y luego abrir `android/` en Android Studio. Sin
   la clave, la versión release se firma con la de depuración.
 - **Diferencias con la web:** no hay service worker ni avisos push (el WebView de Android no los
@@ -135,6 +138,27 @@ Los sprites siguen viniendo de PokeAPI. Para megas y formas regionales hace falt
 `src/utils/PokemonDDBB.js` sigue siendo el script que repuebla la tabla `pokemons` de Supabase a
 partir de los JSON de `src/utils/`. No forma parte del bundle.
 
+## Traducción de lo que publica LeekDuck
+
+LeekDuck publica en inglés. Cada texto (título de evento, bonus, tarea) se traduce con lo primero
+que encaje, y la IA es solo el último recurso:
+
+1. **Frases del propio juego** (`texts.json`, de los ficheros de idioma de Pokémon GO).
+2. **Patrones de título** (`src/utils/eventName.js`: «X Spotlight Hour», «X in Mega Raids»…).
+3. **Reglas** (`src/utils/traduccionReglas.js`): bonus escritos a lo largo, títulos con mes y
+   año, «Escoge tu camino», tareas «A- or B-type». O la regla encaja entera o no traduce nada.
+4. **Frases oficiales de las noticias**: `pnpm noticias` lee cada noticia de pokemongo.com en
+   inglés y en español y empareja sus listas (fila `oficiales` de `game_data`). De ahí salen,
+   por ejemplo, los nombres reales de las copas («Holiday Cup» → «Copa Festividades»).
+5. **Gemini**, en `pnpm traducir`, solo para lo que no cubre nada de lo anterior (títulos con
+   nombre propio nuevos, notas largas). Cada texto se traduce una vez y se guarda. Usa el alias
+   `gemini-flash-latest` (cámbialo con `GEMINI_MODEL`); sin `GEMINI_API_KEY` se guarda solo lo
+   oficial.
+
+Los eventos con noticia oficial enseñan los bonus de la noticia, ya en español, así que sus bonus
+de LeekDuck no se traducen. Una traducción mala se corrige a mano en la fila `traducciones` con
+`origen: 'manual'`, que manda sobre todo lo demás.
+
 ## Cómo se calculan los rankings PvE
 
 No hay tabla precocinada: se calcula en el navegador desde `roster.json` + `moves.json` con las
@@ -151,17 +175,6 @@ No modela esquivar, relevos ni ventanas de daño exactas: sirve para **ordenar a
 no para cronometrar un combate. Para un jefe concreto están los counters de `/live`, que sí
 aplican la efectividad real.
 
-## Tests
-
-```sh
-pnpm test
-```
-
-`tests/gameData.spec.js` corre contra los datos reales de `public/data/`: comprueba que el
-pipeline no se ha roto y que Mega Rayquaza sigue liderando dragón, Mega Lucario lucha, etc. Los PC
-están contrastados con valores conocidos del juego (Mewtwo 4178 a nivel 40, Charizard 2889,
-Bulbasaur 637 a nivel 20).
-
 ## Créditos
 
 Datos de [PokeMiners](https://github.com/PokeMiners), [PogoApi](https://pogoapi.net/),
@@ -172,7 +185,13 @@ Sprites de [PokeAPI](https://github.com/PokeAPI/sprites).
 
 `pnpm test` cubre las fórmulas de combate, el pipeline de datos (incluidos los
 movimientos exclusivos de supermega), la caducidad de la caché de datos en vivo
-y la traducción de los títulos de evento.
+y la traducción de los títulos de evento. No necesita `.env` ni red, y lo pasa
+el workflow `tests.yml` (junto con el lint y el build) en cada subida y PR.
+
+`tests/gameData.spec.js` corre contra los datos reales de `public/data/`: comprueba que el
+pipeline no se ha roto y que Mega Rayquaza sigue liderando dragón, Mega Lucario lucha, etc. Los PC
+están contrastados con valores conocidos del juego (Mewtwo 4178 a nivel 40, Charizard 2889,
+Bulbasaur 637 a nivel 20).
 
 `pnpm test:e2e` levanta la app en el puerto 5175 y la recorre en tres tamaños
 —móvil, tablet y escritorio— comprobando que ninguna vista desborda a lo ancho,

@@ -72,7 +72,7 @@ jobs:
       - if: steps.cambios.outputs.publicar == 'true'
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - if: steps.cambios.outputs.publicar == 'true'
@@ -172,6 +172,11 @@ jobs:
             fi
             echo
             echo "---"
+            # La app lee esta línea (src/lib/actualizador.js) para no ofrecer
+            # el APK a móviles con un Android más viejo del que pide.
+            MIN_SDK=$(grep -oE 'minSdkVersion = [0-9]+' android/variables.gradle | grep -oE '[0-9]+')
+            echo "Requiere Android 8.0 o superior. minSdk: ${MIN_SDK}"
+            echo
             echo "**Cómo instalarla:** descarga \`${NOMBRE}\` desde el móvil, ábrelo y acepta instalar apps de origen desconocido si te lo pide."
             echo "Después, la app avisa sola de las versiones nuevas y se actualiza encima, sin perder nada."
           } > notas.md

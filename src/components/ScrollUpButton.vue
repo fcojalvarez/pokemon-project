@@ -51,7 +51,7 @@ onUnmounted(() => document.removeEventListener('scroll', scrollHandler))
     :aria-label="$t('a11y.backToTop')"
     :tabindex="isShowButton ? 0 : -1"
     :aria-hidden="!isShowButton"
-    class="rebote-caja fixed z-30 bg-white dark:bg-gray-900 shadow-lg rounded-full h-10 w-10 flex justify-center items-center cursor-pointer right-3 sm:right-6 border border-gray-400 dark:border-gray-600 hover:bg-gray-150 hover:dark:bg-gray-800 transition-[bottom] duration-300 ease-out"
+    class="rebote-caja fixed z-30 bg-white dark:bg-gray-900 shadow-lg rounded-full h-10 w-10 flex justify-center items-center cursor-pointer right-3 sm:right-6 border border-gray-400 dark:border-gray-600 hover:bg-gray-150 dark:hover:bg-gray-800 transition-[bottom] duration-300 ease-out"
     :class="[
       isShowButton ? 'bottom-[calc(84px+env(safe-area-inset-bottom))] sm:bottom-6' : '-bottom-20',
       rebota ? 'rebota' : ''

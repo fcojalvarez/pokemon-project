@@ -94,7 +94,7 @@ const opcion = (elegida) => [
   'flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs transition-colors',
   elegida
     ? 'bg-gray-800 text-white dark:bg-gray-100 dark:text-gray-900 font-semibold'
-    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-700'
+    : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
 ]
 </script>
 
@@ -106,7 +106,7 @@ const opcion = (elegida) => [
     :aria-label="$t(isOpen ? 'settings.close' : 'settings.open')"
     :aria-expanded="isOpen"
     aria-controls="ajustes"
-    class="flex justify-center items-center w-11 rounded-xl text-gray-500 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-800 transition-colors"
+    class="flex justify-center items-center w-11 rounded-xl text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
     :class="isOpen ? 'bg-gray-200 dark:bg-gray-800' : ''"
     @click="isOpen ? close() : open()"
   >
@@ -217,7 +217,7 @@ const opcion = (elegida) => [
         </div>
 
         <suggestion-button
-          class="w-full justify-center !shadow-none"
+          class="w-full justify-center shadow-none!"
           @open="close({ restoreFocus: false })"
           @close="trigger?.focus()"
         />

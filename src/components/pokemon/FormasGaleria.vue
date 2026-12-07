@@ -150,7 +150,7 @@ const fecha = (texto) =>
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="w-10 h-10 rounded-xl border border-gray-400 dark:border-gray-600 hover:bg-gray-150 hover:dark:bg-gray-700"
+            class="w-10 h-10 rounded-xl border border-gray-400 dark:border-gray-600 hover:bg-gray-150 dark:hover:bg-gray-700"
             :aria-label="$t('forms.previous')"
             @click="pasar(-1)"
           >
@@ -161,7 +161,7 @@ const fecha = (texto) =>
           >
           <button
             type="button"
-            class="w-10 h-10 rounded-xl border border-gray-400 dark:border-gray-600 hover:bg-gray-150 hover:dark:bg-gray-700"
+            class="w-10 h-10 rounded-xl border border-gray-400 dark:border-gray-600 hover:bg-gray-150 dark:hover:bg-gray-700"
             :aria-label="$t('forms.next')"
             @click="pasar(1)"
           >
@@ -182,7 +182,7 @@ const fecha = (texto) =>
           <li v-for="uno in grupo.lista" :key="uno.f">
             <button
               type="button"
-              class="w-full h-full flex flex-col items-center gap-1 p-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-center hover:bg-gray-150 hover:dark:bg-gray-800"
+              class="w-full h-full flex flex-col items-center gap-1 p-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-center hover:bg-gray-150 dark:hover:bg-gray-800"
               :aria-label="$t('forms.enlarge', { name: nombre(uno) })"
               @click="ampliada = uno"
             >
@@ -204,7 +204,7 @@ const fecha = (texto) =>
                   :label="$t('pokemon.shinyLegend')"
                 />
               </span>
-              <span class="text-mini font-semibold leading-tight break-words hyphens-auto">{{
+              <span class="text-mini font-semibold leading-tight wrap-break-word hyphens-auto">{{
                 nombre(uno)
               }}</span>
             </button>

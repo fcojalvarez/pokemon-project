@@ -120,7 +120,7 @@ const debilidades = computed(() =>
               :to="mon.dex ? `/pokemon/${mon.dex}` : undefined"
               class="block rounded-lg"
               :class="[
-                mon.dex ? 'hover:bg-gray-150 hover:dark:bg-gray-800' : '',
+                mon.dex ? 'hover:bg-gray-150 dark:hover:bg-gray-800' : '',
                 mon.isEncounter && !todosAtrapables(lista)
                   ? 'ring-2 ring-green-600 dark:ring-green-400'
                   : ''

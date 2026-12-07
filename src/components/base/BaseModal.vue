@@ -88,7 +88,7 @@ onUnmounted(() => escuchar(false))
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-[60] bg-gray-900/60 flex items-end sm:items-center justify-center sm:p-4"
+      class="fixed inset-0 z-60 bg-gray-900/60 flex items-end sm:items-center justify-center sm:p-4"
       @click.self="emit('close')"
     >
       <div
@@ -97,7 +97,7 @@ onUnmounted(() => escuchar(false))
         aria-modal="true"
         :aria-labelledby="titulo"
         tabindex="-1"
-        class="w-full max-h-[90vh] flex flex-col bg-gray-100 dark:bg-gray-800 border border-gray-400 dark:border-gray-600 rounded-t-xl sm:rounded-xl shadow-md outline-none text-gray-800 dark:text-gray-200"
+        class="w-full max-h-[90vh] flex flex-col bg-gray-100 dark:bg-gray-800 border border-gray-400 dark:border-gray-600 rounded-t-xl sm:rounded-xl shadow-md outline-hidden text-gray-800 dark:text-gray-200"
         :class="size"
       >
         <div
@@ -112,7 +112,7 @@ onUnmounted(() => escuchar(false))
           <button
             type="button"
             :class="!$slots.acciones && 'ml-auto'"
-            class="zona-tactil shrink-0 w-9 h-9 rounded-xl text-gray-500 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-700"
+            class="zona-tactil shrink-0 w-9 h-9 rounded-xl text-gray-500 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
             :aria-label="$t('common.close')"
             @click="emit('close')"
           >

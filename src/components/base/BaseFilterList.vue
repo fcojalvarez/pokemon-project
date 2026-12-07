@@ -26,7 +26,7 @@ defineEmits(['update:modelValue'])
         :class="
           modelValue === option.value
             ? 'bg-gray-500 dark:bg-gray-600 text-white'
-            : 'text-gray-700 dark:text-gray-200 hover:bg-gray-150 hover:dark:bg-gray-800'
+            : 'text-gray-700 dark:text-gray-200 hover:bg-gray-150 dark:hover:bg-gray-800'
         "
         :aria-label="option.count == null ? undefined : `${option.label} (${option.count})`"
         :aria-pressed="modelValue === option.value"

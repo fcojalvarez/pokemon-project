@@ -29,11 +29,17 @@ const montar = (FichaSeccion, props = {}) =>
   mount(FichaSeccion, {
     props: { id: 'pvp', title: 'Puesto PvP', summary: 'Hiper #103 · Master #182', ...props },
     slots: { default: '<p class="contenido">Tabla de rankings</p>' },
-    global: { plugins: [i18n] }
+    global: { plugins: [i18n] },
+    // jsdom 31 no calcula estilos de lo que no está en el documento, y sin
+    // ellos isVisible no ve el display: none de v-show.
+    attachTo: document.body
   })
 
 describe('secciones plegables de la ficha', () => {
-  beforeEach(() => localStorage.clear())
+  beforeEach(() => {
+    localStorage.clear()
+    document.body.innerHTML = ''
+  })
   afterEach(() => { delete window.matchMedia })
 
   it('en móvil empieza cerrada, con su resumen y sin el contenido', async () => {

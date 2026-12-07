@@ -15,6 +15,7 @@ import { CLIMAS, climaDeTipo } from '../utils/clima'
 import { calcCP } from '../utils/formulas'
 import { filasMaxOrdenadas, gigamaxDe, opcionesMax, papelesMax } from '../utils/maxBattle'
 import { aShinyEnTodo, normalizeName, translateGameText } from '../utils/gameText'
+import { traducirPorReglas } from '../utils/traduccionReglas'
 import { stripFormPrefix, translatePokemonName } from '../utils/eventName'
 import { useTranslate } from '../composables/useTranslate'
 
@@ -128,7 +129,7 @@ async function desdeFicheros(nombres = FICHEROS) {
  * filtros, así que cambiar de pestaña no repite el trabajo.
  */
 export const useGameDataStore = defineStore('gameData', () => {
-  const { t, locale } = useTranslate()
+  const { t, te, locale } = useTranslate()
 
   const roster = shallowRef([])
   const moves = shallowRef({})
@@ -338,7 +339,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     status.value = 'loading'
     error.value = null
 
-    let datos = null
+    let datos
     try {
       datos = await desdeSupabase(aplicar)
       origen.value = 'supabase'
@@ -395,7 +396,7 @@ export const useGameDataStore = defineStore('gameData', () => {
       }
       try {
         fila ??= (await desdeFicheros([nombre]))[nombre]
-      } catch (err) {
+      } catch {
         // Se podrá volver a intentar: sin esto, un fallo de red dejaba la
         // sección sin datos hasta recargar.
         pendientes[nombre] = null
@@ -725,13 +726,24 @@ export const useGameDataStore = defineStore('gameData', () => {
     return out.sort((a, b) => a.rank - b.rank)
   }
 
+  /** Nombre en español de un tipo dado en inglés («Grass» → «Planta»). */
+  const tipoEs = (ingles) => {
+    const clave = `types.${String(ingles).toLowerCase()}`
+    return te(clave) ? t(clave) : null
+  }
+
   /**
-   * Un texto de LeekDuck con la traducción automática, si la hay; si no, tal
-   * cual. Es el último recurso: antes van las frases del juego y los patrones.
+   * Un texto de LeekDuck traducido sin las frases del juego, o tal cual.
+   *
+   *   1. Lo corregido a mano y lo sacado de las noticias oficiales.
+   *   2. Las reglas de traduccionReglas.js («December Community Day 2026»).
+   *   3. Lo que tradujo Gemini en `pnpm traducir`.
    */
   const autoTranslate = (text) => {
     if (locale() === 'en' || typeof text !== 'string') return text
-    return traducciones.value[text.trim()]?.texto ?? text
+    const guardada = traducciones.value[text.trim()]
+    if (guardada && guardada.origen !== 'gemini') return guardada.texto
+    return traducirPorReglas(text, { texts: texts.value, tipo: tipoEs }) ?? guardada?.texto ?? text
   }
 
   /**

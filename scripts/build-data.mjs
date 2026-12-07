@@ -914,7 +914,7 @@ async function uploadToSupabase(data, roster, conVariocolor, gm, en, es) {
     }
   } catch (err) {
     await client.query('ROLLBACK')
-    throw new Error(`no se ha podido subir a Supabase: ${err.message}`)
+    throw new Error(`no se ha podido subir a Supabase: ${err.message}`, { cause: err })
   } finally {
     await client.end()
   }

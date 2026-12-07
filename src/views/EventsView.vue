@@ -212,7 +212,7 @@ onMounted(async () => {
           class="sticky top-16 sm:top-14 z-10 -mx-4 py-2 mb-3 bg-gray-100 dark:bg-gray-700"
         >
           <!-- Lo que se desliza va dentro: la máscara del difuminado no puede tapar el fondo fijo. -->
-          <div v-difuminado class="px-4 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+          <div v-difuminado class="px-4 flex gap-2 overflow-x-auto scrollbar-none">
             <button
               v-for="option in typeOptions"
               :key="option.value"
@@ -264,7 +264,7 @@ onMounted(async () => {
               ></span>
               <div class="flex gap-3 sm:gap-4">
                 <span
-                  class="esqueleto w-14 h-[4.25rem] sm:w-16 sm:h-[4.75rem] shrink-0 rounded-xl"
+                  class="esqueleto w-14 h-17 sm:w-16 sm:h-19 shrink-0 rounded-xl"
                 ></span>
                 <div class="flex-1 min-w-0 flex flex-col">
                   <span class="esqueleto h-5 w-20 rounded-full"></span>

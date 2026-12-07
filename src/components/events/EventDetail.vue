@@ -229,9 +229,9 @@ const agrupar = (bloques) => {
               <li v-for="mon in pokemonDelEvento" :key="mon.dex">
                 <router-link
                   :to="`/pokemon/${mon.dex}`"
-                  class="flex flex-col items-center gap-0.5 p-1 rounded-lg text-center hover:bg-gray-150 hover:dark:bg-gray-800"
+                  class="flex flex-col items-center gap-0.5 p-1 rounded-lg text-center hover:bg-gray-150 dark:hover:bg-gray-800"
                 >
-                  <span class="text-mini leading-tight line-clamp-2 break-words">{{
+                  <span class="text-mini leading-tight line-clamp-2 wrap-break-word">{{
                     localName(mon)
                   }}</span>
                   <span v-if="mon.debut" class="insignia insignia-debut">{{
@@ -327,7 +327,7 @@ const agrupar = (bloques) => {
           :href="opcion.url"
           target="_blank"
           rel="noopener"
-          class="flex flex-col gap-0.5 px-4 py-3 rounded-xl border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-900 hover:bg-gray-150 hover:dark:bg-gray-700"
+          class="flex flex-col gap-0.5 px-4 py-3 rounded-xl border border-gray-400 dark:border-gray-600 bg-white dark:bg-gray-900 hover:bg-gray-150 dark:hover:bg-gray-700"
           @click="eligiendoCalendario = false"
         >
           <span class="text-sm font-semibold">{{ $t(`events.calendar.${opcion.clave}`) }}</span>

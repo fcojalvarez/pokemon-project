@@ -84,11 +84,11 @@ const origins = computed(() =>
         <component
           :is="counter.dex ? 'router-link' : 'div'"
           :to="counter.dex ? `/pokemon/${counter.dex}` : undefined"
-          class="flex items-center gap-2 p-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-150 hover:dark:bg-gray-700"
+          class="flex items-center gap-2 p-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-150 dark:hover:bg-gray-700"
         >
           <!-- El puesto, como en el Top: la lista va del que más daño hace al que menos. -->
           <span
-            class="shrink-0 min-w-[1.25rem] px-1 rounded-md bg-gray-200 dark:bg-gray-700 text-center text-mini font-bold tabular-nums text-gray-700 dark:text-gray-200"
+            class="shrink-0 min-w-5 px-1 rounded-md bg-gray-200 dark:bg-gray-700 text-center text-mini font-bold tabular-nums text-gray-700 dark:text-gray-200"
             >{{ i + 1 }}</span
           >
           <base-sprite
@@ -125,7 +125,7 @@ const origins = computed(() =>
             <span
               v-if="jugadores(counter)"
               class="mt-0.5 px-1.5 rounded-full bg-gray-200 dark:bg-gray-700 text-mini font-bold"
-              >{{ $tc('raids.jugadores', jugadores(counter), { n: jugadores(counter) }) }}</span
+              >{{ $t('raids.jugadores', { n: jugadores(counter) }, jugadores(counter)) }}</span
             >
           </span>
         </component>

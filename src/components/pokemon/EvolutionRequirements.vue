@@ -75,7 +75,7 @@ const hayAlgo = computed(() => {
     >
       <span>×{{ req.candy_required }}</span>
       <base-candy-icon :type="type" class="w-3 h-3" aria-hidden="true" />
-      <span class="sr-only">{{ $tc('candy', req.candy_required) }}</span>
+      <span class="sr-only">{{ $t('candy', req.candy_required) }}</span>
     </li>
     <!-- El símbolo del juego, como en Costes; la leyenda de la ficha dice qué es. -->
     <li
@@ -94,7 +94,7 @@ const hayAlgo = computed(() => {
           v-if="OBJETOS[objeto]"
           :src="OBJETOS[objeto]"
           alt=""
-          class="w-3.5 h-3.5 drop-shadow icono"
+          class="w-3.5 h-3.5 drop-shadow-sm icono"
         />
         <!-- Cuántos, si es más de uno: 999 monedas para Gimmighoul. -->
         <template v-if="req.item_cost">×{{ req.item_cost }}</template>

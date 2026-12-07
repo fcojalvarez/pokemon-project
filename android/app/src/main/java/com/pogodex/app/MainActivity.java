@@ -2,6 +2,7 @@ package com.pogodex.app;
 
 import android.os.Bundle;
 
+import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -10,5 +11,6 @@ public class MainActivity extends BridgeActivity {
         // Los plugins propios se registran antes de crear el puente.
         registerPlugin(ActualizadorPlugin.class);
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
     }
 }

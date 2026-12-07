@@ -99,7 +99,7 @@ const resumen = computed(() =>
         <li v-for="entry in candidatos" :key="entry.id">
           <button
             type="button"
-            class="w-full flex items-center gap-2 p-1.5 rounded-xl text-left text-xs hover:bg-gray-150 hover:dark:bg-gray-700"
+            class="w-full flex items-center gap-2 p-1.5 rounded-xl text-left text-xs hover:bg-gray-150 dark:hover:bg-gray-700"
             @click="elegir(entry)"
           >
             <img

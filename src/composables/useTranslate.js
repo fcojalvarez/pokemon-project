@@ -51,8 +51,11 @@ export function useTranslate() {
 
   return {
     t: (...args) => global.t(...args),
-    /** Plurales («caramelo» / «caramelos»): en modo legacy `t` no los resuelve. */
-    tc: (...args) => global.tc(...args),
+    /**
+     * Plurales («caramelo» / «caramelos»). vue-i18n 11 quitó `tc`: ahora es
+     * `t` con el número (y los parámetros con nombre delante, si los hay).
+     */
+    tc: (key, n, named) => (named ? global.t(key, named, n) : global.t(key, n)),
     /** ¿Existe esa clave? Útil cuando la fuente puede traer valores nuevos. */
     te: (...args) => global.te(...args),
     locale: () => global.locale,

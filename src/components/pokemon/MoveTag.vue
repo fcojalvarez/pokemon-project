@@ -72,7 +72,7 @@ const hint = computed(() => (origin.value ? t(`moves.${origin.value}Help`) : nul
     :class="[
       'inline-flex items-center gap-1 min-w-0 text-mini',
       styling,
-      selected ? 'font-semibold outline outline-2 outline-offset-1 outline-current' : ''
+      selected ? 'font-semibold outline-solid outline-2 outline-offset-1 outline-current' : ''
     ]"
     :title="hint"
   >

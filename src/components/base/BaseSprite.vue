@@ -109,7 +109,7 @@ onMounted(comprobarCache)
     <span
       v-if="oscuro"
       aria-hidden="true"
-      class="aura-oscuro absolute -inset-[18%] rounded-full"
+      class="aura-oscuro absolute inset-[-18%] rounded-full"
     ></span>
     <img
       v-if="src"

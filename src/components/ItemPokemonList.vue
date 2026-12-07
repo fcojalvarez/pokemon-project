@@ -46,7 +46,7 @@ const barata = computed(() =>
     data-dex-tile
     :class="[
       liberado
-        ? 'hover:outline hover:bg-gray-150 hover:outline-white hover:dark:bg-gray-800 hover:dark:outline-gray-600'
+        ? 'hover:outline-solid hover:bg-gray-150 hover:outline-white dark:hover:bg-gray-800 dark:hover:outline-gray-600'
         : '',
       'block p-2 rounded-xl'
     ]"

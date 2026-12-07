@@ -50,7 +50,7 @@ const volver = () => {
     -->
   <header class="relative h-16 sm:h-14 flex items-stretch gap-3">
     <button
-      class="back-btn shrink-0 rounded-xl hover:bg-gray-200 hover:dark:bg-gray-800"
+      class="back-btn shrink-0 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-800"
       :class="{ 'back-btn-visible': isPokemonView }"
       :tabindex="isPokemonView && !buscadorTapa ? 0 : -1"
       :aria-hidden="!isPokemonView || buscadorTapa || undefined"
@@ -76,7 +76,7 @@ const volver = () => {
         -->
     <router-link
       to="/"
-      class="marca absolute z-[5] inset-y-0 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-1 rounded-xl text-gray-800 dark:text-gray-100 transition-opacity"
+      class="marca absolute z-5 inset-y-0 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-1 rounded-xl text-gray-800 dark:text-gray-100 transition-opacity"
       :class="buscadorTapa ? 'opacity-0 pointer-events-none' : ''"
       :tabindex="buscadorTapa ? -1 : undefined"
       :aria-hidden="buscadorTapa || undefined"
@@ -114,7 +114,7 @@ const volver = () => {
             entero y tapa el modo oscuro; ver SearchBar. Igual en todos los
             anchos: en escritorio iba desplegado y con caja, y los botones con
             caja y texto, y la cabecera no se parecía a la del móvil.
-            El hueco del buscador cruza el centro y va después: sin el z-[5] del
+            El hueco del buscador cruza el centro y va después: sin el z-5 del
             logo, le quitaba los clics. El buscador abierto (z-10) queda encima.
         -->
     <div class="relative flex-1 min-w-0 flex items-stretch gap-3">

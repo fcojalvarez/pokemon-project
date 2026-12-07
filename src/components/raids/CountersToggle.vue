@@ -33,7 +33,7 @@ const emit = defineEmits(['toggle'])
   <button
     v-if="icono"
     type="button"
-    class="zona-tactil shrink-0 boton !px-2"
+    class="zona-tactil shrink-0 boton px-2!"
     :class="open ? 'boton-activo' : ''"
     :aria-expanded="open"
     :aria-label="`${$t('raids.countersButton')}: ${bossName}`"

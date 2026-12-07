@@ -82,10 +82,10 @@ const visibles = computed(() =>
             <component
               :is="quien.dex ? 'router-link' : 'div'"
               :to="quien.dex ? `/pokemon/${quien.dex}` : undefined"
-              class="flex items-center gap-2 p-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-150 hover:dark:bg-gray-700"
+              class="flex items-center gap-2 p-1.5 rounded-xl bg-gray-100 dark:bg-gray-800 hover:bg-gray-150 dark:hover:bg-gray-700"
             >
               <span
-                class="shrink-0 min-w-[1.25rem] px-1 rounded-md bg-gray-200 dark:bg-gray-700 text-center text-mini font-bold tabular-nums text-gray-700 dark:text-gray-200"
+                class="shrink-0 min-w-5 px-1 rounded-md bg-gray-200 dark:bg-gray-700 text-center text-mini font-bold tabular-nums text-gray-700 dark:text-gray-200"
                 >{{ i + 1 }}</span
               >
               <base-sprite

@@ -80,9 +80,9 @@ const ancho = computed(() => {
 // los tipos. El que se está viendo se marca con fondo y borde, y mide lo mismo
 // que los demás; los demás se resaltan al pasar el ratón.
 const activo =
-  'bg-gray-200 dark:bg-gray-700 outline outline-1 outline-gray-400 dark:outline-gray-500'
+  'bg-gray-200 dark:bg-gray-700 outline-solid outline-1 outline-gray-400 dark:outline-gray-500'
 const alPasar =
-  'hover:outline hover:bg-gray-150 hover:outline-white hover:dark:bg-gray-800 hover:dark:outline-gray-600'
+  'hover:outline-solid hover:bg-gray-150 hover:outline-white dark:hover:bg-gray-800 dark:hover:outline-gray-600'
 
 // Las marcas crecen y menguan con el sprite: la caja va de 54 a 96 px y las
 // marcas guardan con ella la proporción que tienen a 96 (la de Max, 18 px como
@@ -140,10 +140,10 @@ const caja = computed(() =>
       <!-- En móvil estrecho, a 11 px y un pelo más juntas: así un nombre de diez
            letras entra entero en vez de partirse («Charman-der»). -->
       <span
-        class="font-semibold text-[11px] tracking-tight min-[420px]:text-mini min-[420px]:tracking-normal lg:text-xs break-words min-w-0"
+        class="font-semibold text-[11px] tracking-tight min-[420px]:text-mini min-[420px]:tracking-normal lg:text-xs wrap-break-word min-w-0"
         >{{ nombre }}</span
       >
-      <type-icons v-if="mon.types?.length" :types="mon.types" size="11" class="!gap-0.5" />
+      <type-icons v-if="mon.types?.length" :types="mon.types" size="11" class="gap-0.5!" />
     </span>
     <span v-if="badge" class="insignia insignia-ambar">{{ badge }}</span>
   </component>

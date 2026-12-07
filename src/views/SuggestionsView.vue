@@ -61,10 +61,10 @@ const statusOptions = computed(() =>
  * sin él manda el `dark:border-gray-700` de BaseCard y la franja sale gris.
  */
 const statusAccent = {
-  new: '!border-l-blue-500',
-  doing: '!border-l-amber-400',
-  done: '!border-l-green-500',
-  discarded: '!border-l-gray-400 dark:!border-l-gray-500'
+  new: 'border-l-blue-500!',
+  doing: 'border-l-amber-400!',
+  done: 'border-l-green-500!',
+  discarded: 'border-l-gray-400! dark:border-l-gray-500!'
 }
 
 const conNotas = (item) => Boolean(item.notes) || notasAbiertas.value.has(item.id)
@@ -192,7 +192,7 @@ onMounted(async () => {
         </p>
         <button
           type="button"
-          class="shrink-0 -my-1.5 p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 hover:dark:bg-gray-800 disabled:opacity-50"
+          class="shrink-0 -my-1.5 p-1.5 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 disabled:opacity-50"
           :aria-label="$t('common.update')"
           :title="$t('common.update')"
           :disabled="isLoading"
@@ -213,7 +213,7 @@ onMounted(async () => {
         v-model="filter"
         :label="$t('suggestions.status')"
         :options="filterOptions"
-        class="w-full max-w-[14rem] mb-4"
+        class="w-full max-w-56 mb-4"
       />
 
       <spinner-component v-if="isLoading" />
@@ -251,7 +251,7 @@ onMounted(async () => {
                 :class="
                   confirming === item.id
                     ? 'px-3 bg-red-600 text-white'
-                    : 'w-11 lg:w-9 justify-center text-gray-500 dark:text-gray-400 hover:text-red-700 hover:bg-red-50 hover:dark:text-red-400 hover:dark:bg-red-900/30'
+                    : 'w-11 lg:w-9 justify-center text-gray-500 dark:text-gray-400 hover:text-red-700 hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-900/30'
                 "
                 :aria-label="
                   $t(confirming === item.id ? 'suggestions.confirmDelete' : 'suggestions.delete')
@@ -273,7 +273,7 @@ onMounted(async () => {
 
             <!-- whitespace-pre-line: la gente separa en párrafos y esos saltos
                  son parte de lo que ha escrito. -->
-            <p class="text-sm whitespace-pre-line break-words">{{ item.message }}</p>
+            <p class="text-sm whitespace-pre-line wrap-break-word">{{ item.message }}</p>
 
             <p
               v-if="item.contact || item.page || item.app_version"
@@ -306,7 +306,7 @@ onMounted(async () => {
             <button
               v-else
               type="button"
-              class="mt-2 text-mini text-gray-600 dark:text-gray-300 underline underline-offset-2 hover:text-gray-900 hover:dark:text-white"
+              class="mt-2 text-mini text-gray-600 dark:text-gray-300 underline underline-offset-2 hover:text-gray-900 dark:hover:text-white"
               @click="abrirNotas(item.id)"
             >
               + {{ $t('suggestions.addNote') }}
