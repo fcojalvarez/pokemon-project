@@ -57,7 +57,8 @@ async function main() {
 
   let webpush = null
   if (!SECO) {
-    webpush = (await import('web-push')).default
+    // web-push 4 es solo ESM y sin export por defecto: el módulo entero.
+    webpush = await import('web-push')
     webpush.setVapidDetails(sujeto, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY)
   }
 
