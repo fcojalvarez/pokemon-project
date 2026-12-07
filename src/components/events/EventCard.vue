@@ -418,7 +418,7 @@ defineExpose({ titulo, todosLosBonus })
             class="mt-1.5 ver-mas"
             @click="emit('abrir', event)"
           >
-            {{ $tc('events.moreBonus', bonusOcultos, { n: bonusOcultos }) }}
+            {{ $t('events.moreBonus', { n: bonusOcultos }, bonusOcultos) }}
             <!-- Abre el detalle: la flecha apunta hacia allí, no hacia abajo. -->
             <base-chevron size="w-3.5 h-3.5" class="-rotate-90" />
           </button>

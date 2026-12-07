@@ -125,7 +125,7 @@ const origins = computed(() =>
             <span
               v-if="jugadores(counter)"
               class="mt-0.5 px-1.5 rounded-full bg-gray-200 dark:bg-gray-700 text-mini font-bold"
-              >{{ $tc('raids.jugadores', jugadores(counter), { n: jugadores(counter) }) }}</span
+              >{{ $t('raids.jugadores', { n: jugadores(counter) }, jugadores(counter)) }}</span
             >
           </span>
         </component>

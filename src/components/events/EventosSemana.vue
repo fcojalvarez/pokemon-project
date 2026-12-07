@@ -119,7 +119,7 @@ const quitarCartel = (id) => {
         </span>
         <span class="ml-auto text-mini font-normal text-gray-600 dark:text-gray-300">{{
           dia.empiezan.length
-            ? $tc('events.weekView.starting', dia.empiezan.length, { n: dia.empiezan.length })
+            ? $t('events.weekView.starting', { n: dia.empiezan.length }, dia.empiezan.length)
             : $t('events.weekView.nothing')
         }}</span>
       </h2>

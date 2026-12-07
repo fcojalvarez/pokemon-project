@@ -268,7 +268,7 @@ const seccionActiva = computed(() => {
     <h1 class="sr-only">{{ $t('nav.pokedex') }}</h1>
     <p class="sr-only" role="status">
       <template v-if="searchTerm && !isLoading">{{
-        $tc('a11y.pokemonCount', pokemons.length, { n: pokemons.length })
+        $t('a11y.pokemonCount', { n: pokemons.length }, pokemons.length)
       }}</template>
     </p>
 
