@@ -202,6 +202,10 @@ primera vez hay que bajar el navegador:
 npx playwright install chromium
 ```
 
+No tocan el Supabase de verdad ni necesitan `.env`: `e2e/supabase/servidor.mjs` hace de Supabase con
+los JSON de `public/data/` y una copia de la tabla `pokemons`. Si esa tabla cambia,
+`pnpm test:e2e:datos` renueva la copia (eso sí lee el de verdad, una vez).
+
 ## De dónde salen los datos del juego
 
 `pnpm data` los descarga, escribe `public/data/` y sube cada fichero a la tabla

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.js'
 
 /**
  * Buscar en lo que hay ahora en el juego: el buscador de «Ahora», el de la

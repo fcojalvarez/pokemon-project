@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.js'
 
 /**
  * Lo que un test unitario no puede ver: que la página quepa a lo ancho.
