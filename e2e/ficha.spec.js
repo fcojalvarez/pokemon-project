@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.js'
 
 /**
  * La ficha de un Pokémon: la línea evolutiva, las secciones plegables y cómo

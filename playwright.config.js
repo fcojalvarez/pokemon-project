@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { PUERTO as PUERTO_SUPABASE } from './e2e/supabase/servidor.mjs'
 
 /**
  * Tests e2e en los tres tamaños que usa la gente: móvil, tablet y escritorio.
@@ -7,12 +8,15 @@ import { defineConfig, devices } from '@playwright/test'
  * página no desborde a lo ancho, que los listados que dependen de Supabase y
  * de los datos generados rendericen de verdad, y que la navegación funcione.
  *
- * El servidor lo levanta Playwright solo. `reuseExistingServer` evita pelearse
+ * Supabase es uno de mentira (e2e/supabase): con el de verdad, cada pasada se
+ * comía parte de la cuota de tráfico.
+ *
+ * Los servidores los levanta Playwright solo. `reuseExistingServer` evita pelearse
  * con el que ya tengas abierto mientras desarrollas.
  */
 export default defineConfig({
   testDir: './e2e',
-  // Los datos vienen de Supabase y de GitHub: hay que darles aire.
+  // Los feeds en vivo y las imágenes vienen de internet: hay que darles aire.
   timeout: 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: true,
@@ -46,10 +50,22 @@ export default defineConfig({
 
   // Puerto propio y estricto: así no se cuela el servidor de desarrollo que
   // puedas tener abierto en el 5173 y los tests siempre miran este código.
-  webServer: {
-    command: 'pnpm dev --port 5175 --strictPort',
-    url: 'http://localhost:5175',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000
-  }
+  webServer: [
+    {
+      command: 'node e2e/supabase/servidor.mjs',
+      url: `http://localhost:${PUERTO_SUPABASE}`,
+      reuseExistingServer: !process.env.CI
+    },
+    {
+      command: 'pnpm dev --port 5175 --strictPort',
+      url: 'http://localhost:5175',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      // Mandan sobre las del .env.
+      env: {
+        VITE_BASE_SUPABASE_URL: `http://localhost:${PUERTO_SUPABASE}`,
+        VITE_BASE_SUPABASE_KEY: 'clave-de-prueba'
+      }
+    }
+  ]
 })

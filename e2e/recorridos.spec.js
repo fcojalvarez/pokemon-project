@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.js'
 
 /**
  * Recorridos que no tenían test: el scroll infinito de la Pokédex, ordenar

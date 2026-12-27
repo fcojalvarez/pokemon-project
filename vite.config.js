@@ -36,11 +36,17 @@ const build = buildId();
  * Así una CSP que rompa algo se ve en local antes de desplegar. En `pnpm dev`
  * no se aplican: el recargado en caliente de Vite necesita cosas que la CSP
  * de producción no deja.
+ *
+ * Si la app apunta a un Supabase local (el de los e2e), ese es el que se
+ * permite en lugar del de verdad.
  */
 function cabecerasDeVercel() {
   const { headers = [] } = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'));
   const todas = headers.find((regla) => regla.source === '/(.*)')?.headers ?? [];
-  return Object.fromEntries(todas.map(({ key, value }) => [key, value]));
+  const local = process.env.VITE_BASE_SUPABASE_URL?.match(/^http(:\/\/localhost:\d+)/)?.[1];
+  const ajustar = (value) =>
+    local ? value.replace(/(http|ws)s:\/\/\w+\.supabase\.co/g, `$1${local}`) : value;
+  return Object.fromEntries(todas.map(({ key, value }) => [key, ajustar(value)]));
 }
 
 /**

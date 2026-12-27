@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.js'
 
 /**
  * Lo de la revisión de accesibilidad que solo se puede comprobar en un

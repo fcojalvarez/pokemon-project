@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './base.js'
 
 /** En móvil los filtros del Top van plegados: se abren antes de tocarlos. */
 async function abrirFiltrosTop(page) {
