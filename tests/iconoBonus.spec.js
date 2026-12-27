@@ -23,6 +23,8 @@ describe('iconoDeBonus', () => {
     // Con shiny delante, manda el shiny aunque hable del incienso.
     expect(iconoDeBonus('Más Growlithe de Hisui shiny gracias al Incienso')).toBe('shiny')
     expect(iconoDeBonus('Más Polvo Estelar al derrotar a los Reclutas')).toBe('stardust')
+    // Los textos del juego lo dicen en plural.
+    expect(iconoDeBonus('Doble de Polvos Estelares al abrir regalos.')).toBe('stardust')
     expect(iconoDeBonus('Más Pokémon salvajes de tipo Planta')).toBe('wild')
     expect(iconoDeBonus('Increased wild spawns')).toBe('wild')
     expect(iconoDeBonus('Abrid hasta 40 regalos al día.')).toBeNull()

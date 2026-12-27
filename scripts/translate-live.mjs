@@ -27,7 +27,10 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { bajarJson } from './lib/bajar.mjs'
+import { clienteSupabase } from './lib/db.mjs'
 import { loadEnv } from './lib/env.mjs'
+import { guardarFila } from './lib/gameData.mjs'
 import { FEEDS } from '../src/utils/liveFeed.js'
 import {
   fusionar,
@@ -64,12 +67,6 @@ const MODELO = process.env.GEMINI_MODEL || 'gemini-flash-latest'
 
 const leerJson = async (relativa) => JSON.parse(await fs.readFile(path.join(ROOT, relativa), 'utf8'))
 
-async function bajarJson(url) {
-  const res = await fetch(url, { cache: 'no-store' })
-  if (!res.ok) throw new Error(`HTTP ${res.status} al pedir ${url}`)
-  return res.json()
-}
-
 /**
  * Una llamada a Gemini, con reintentos si el fallo es pasajero (cuota por
  * minuto, 5xx). Un 4xx de otro tipo es de configuración y no se arregla
@@ -84,7 +81,8 @@ async function llamarGemini(cuerpo, intentos = 5) {
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      body: JSON.stringify(cuerpo)
+      body: JSON.stringify(cuerpo),
+      signal: AbortSignal.timeout(90_000)
     })
     if (res.ok) return res.json()
 
@@ -127,8 +125,7 @@ async function main() {
   let oficiales = new Map()
   let conBonusOficial = new Set()
   if (process.env.SUPABASE_DB_URL) {
-    const { default: pg } = await import('pg')
-    client = new pg.Client({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false } })
+    client = await clienteSupabase()
     await client.connect()
     const { rows } = await client.query(
       `SELECT name, payload FROM public.game_data
@@ -169,18 +166,8 @@ async function main() {
 
     const guardar = async (nuevas) => {
       const payload = { es: fusionar(memoria, nuevas, { modelo: MODELO, fecha: new Date().toISOString() }) }
-      const json = JSON.stringify(payload)
-      await client.query(
-        `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)
-              VALUES ('traducciones', $1::jsonb, $2, now(), now())
-         ON CONFLICT (name) DO UPDATE
-                SET payload = EXCLUDED.payload,
-                    bytes = EXCLUDED.bytes,
-                    generated_at = EXCLUDED.generated_at,
-                    updated_at = now()`,
-        [json, json.length]
-      )
-      console.log(`  traducciones  ${Object.keys(payload.es).length} en total, ${(json.length / 1024).toFixed(1)} KB subidos a Supabase`)
+      const bytes = await guardarFila(client, 'traducciones', payload)
+      console.log(`  traducciones  ${Object.keys(payload.es).length} en total, ${(bytes / 1024).toFixed(1)} KB subidos a Supabase`)
     }
 
     if (!paraGemini.length) {

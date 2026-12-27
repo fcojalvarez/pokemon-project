@@ -26,7 +26,7 @@ import BaseChevron from '../components/base/BaseChevron.vue'
 
 const pokemonStore = usePokemonsStore()
 const route = useRoute()
-const { pokemons, isLoading, isSearching, filters, searchTerm, activeFilterCount } =
+const { pokemons, isLoading, isSearching, loadError, filters, searchTerm, activeFilterCount } =
   storeToRefs(pokemonStore)
 const {
   getPokemons,
@@ -115,13 +115,25 @@ const isAllPokemonsLoaded = ref(false)
 const scrollHandler = async () => {
   const { scrollTop, scrollHeight } = document.scrollingElement
   if (scrollTop <= scrollHeight - DISTANCE_TO_BOTTOM_PAGE || isAllPokemonsLoaded.value) return
-  if (isLoading.value || isSearching.value) return
+  // Tras un fallo se espera a «Reintentar»: si no, cada gesto de scroll sin
+  // red lanzaba otra petición.
+  if (isLoading.value || isSearching.value || loadError.value) return
 
   // `range` de PostgREST incluye los dos extremos: de 100 en 100 es 0-99, 100-199…
   const start = currentPokemonsLength.value
   const siguiente = start + NEXT_LOAD_LENGTH_ITEMS
-  isAllPokemonsLoaded.value = siguiente >= MAX_LENGTH_POKEMONS
   await addPokemons({ start, end: Math.min(siguiente, MAX_LENGTH_POKEMONS) - 1 })
+  // Si la última tanda falla, se puede volver a pedir.
+  if (!loadError.value) isAllPokemonsLoaded.value = siguiente >= MAX_LENGTH_POKEMONS
+}
+
+/** Tras un fallo: lo mismo que se había pedido, otra vez. */
+const reintentar = () => {
+  if (searchTerm.value) filterPokemons(searchTerm.value)
+  else if (pokemons.value.length) {
+    const start = currentPokemonsLength.value
+    addPokemons({ start, end: Math.min(start + NEXT_LOAD_LENGTH_ITEMS, MAX_LENGTH_POKEMONS) - 1 })
+  } else getPokemons()
 }
 
 /**
@@ -201,6 +213,7 @@ onUnmounted(() => {
 const sinResultados = computed(
   () =>
     !isLoading.value &&
+    !loadError.value &&
     pokemons.value.length === 0 &&
     (Boolean(searchTerm.value) || activeFilterCount.value > 0)
 )
@@ -438,6 +451,20 @@ const seccionActiva = computed(() => {
             </p>
             <button v-if="activeFilterCount > 0" type="button" class="boton" @click="clearFilters">
               {{ $t('filters.clearAll') }}
+            </button>
+          </div>
+
+          <!-- Sin red o con Supabase caído: se dice, y se puede reintentar. -->
+          <div
+            v-if="loadError"
+            class="mt-4 mx-auto max-w-md p-6 flex flex-col items-center gap-3 text-center border border-gray-300 dark:border-gray-700 rounded-xl shadow-md bg-white dark:bg-gray-900"
+            role="alert"
+          >
+            <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+              {{ $t('common.error') }}
+            </p>
+            <button type="button" class="boton" @click="reintentar">
+              {{ $t('common.retry') }}
             </button>
           </div>
         </template>

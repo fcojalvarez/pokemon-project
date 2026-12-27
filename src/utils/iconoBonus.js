@@ -18,7 +18,7 @@ const REGLAS = [
   ['raid', /incursi|\braid/i],
   ['research', /investigaci|tarea|research|task/i],
   ['buddy', /compañero|buddy/i],
-  ['stardust', /polvo estelar|stardust/i],
+  ['stardust', /polvos? estelar|stardust/i],
   ['xp', /\bpx\b|\bxp\b|experiencia/i],
   ['wild', /salvaje|\bwild|\bspawn/i]
 ]

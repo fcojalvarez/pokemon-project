@@ -88,7 +88,7 @@ onUnmounted(() => escuchar(false))
   <Teleport to="body">
     <div
       v-if="open"
-      class="fixed inset-0 z-60 bg-gray-900/60 flex items-end sm:items-center justify-center sm:p-4"
+      class="modal-fondo fixed inset-0 z-60 bg-gray-900/60 flex items-end sm:items-center justify-center sm:p-4"
       @click.self="emit('close')"
     >
       <div
@@ -97,7 +97,7 @@ onUnmounted(() => escuchar(false))
         aria-modal="true"
         :aria-labelledby="titulo"
         tabindex="-1"
-        class="w-full max-h-[90vh] flex flex-col bg-gray-100 dark:bg-gray-800 border border-gray-400 dark:border-gray-600 rounded-t-xl sm:rounded-xl shadow-md outline-hidden text-gray-800 dark:text-gray-200"
+        class="modal-panel w-full max-h-[90vh] flex flex-col bg-gray-100 dark:bg-gray-800 border border-gray-400 dark:border-gray-600 rounded-t-xl sm:rounded-xl shadow-md outline-hidden text-gray-800 dark:text-gray-200"
         :class="size"
       >
         <div
@@ -126,3 +126,38 @@ onUnmounted(() => escuchar(false))
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+/*
+ * Entra como el panel de ajustes: el fondo se funde y el panel sube en móvil
+ * (sale de abajo) y crece un poco desde sm. Antes aparecía de golpe. Es solo
+ * de entrada: al cerrar se quita al momento, para que el foco y el «atrás»
+ * vuelvan sin esperar. Con movimiento reducido, lo apaga index.css.
+ */
+.modal-fondo {
+  animation: modal-fondo 0.18s ease-out;
+}
+.modal-panel {
+  animation: modal-sube 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@media (min-width: 640px) {
+  .modal-panel {
+    animation: modal-crece 0.18s ease-out;
+  }
+}
+@keyframes modal-fondo {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modal-sube {
+  from {
+    transform: translateY(24%);
+  }
+}
+@keyframes modal-crece {
+  from {
+    transform: scale(0.96);
+  }
+}
+</style>

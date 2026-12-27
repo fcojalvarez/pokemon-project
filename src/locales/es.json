@@ -42,6 +42,7 @@
     "clearAll": "Quitar todo",
     "loading": "Cargando…",
     "error": "No se han podido cargar los datos.",
+    "retry": "Reintentar",
     "empty": "No hay nada que mostrar.",
     "update": "Actualizar",
     "all": "Todos",
@@ -480,7 +481,10 @@
       "alola": "{pokemon} de Alola",
       "galar": "{pokemon} de Galar",
       "hisui": "{pokemon} de Hisui",
-      "paldea": "{pokemon} de Paldea"
+      "paldea": "{pokemon} de Paldea",
+      "holidayAttire": "{pokemon} con disfraz navideño",
+      "winterAttire": "{pokemon} con disfraz de invierno",
+      "costume": "{pokemon} con disfraz"
     },
     "hasSpawns": "Apariciones salvajes",
     "hasResearch": "Misiones de campo"

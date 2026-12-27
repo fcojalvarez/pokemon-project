@@ -224,6 +224,15 @@ RLS con lectura pública y escritura solo para el rol `pogodex_pipeline`, que es
 el que usan los workflows y no puede tocar nada más (ver
 `supabase/migrations/20260928_rls_datos_y_rol_pipeline.sql`).
 
+`updated_at` de cada fila solo cambia si cambia su contenido: es la versión que
+mira la app para saber si tiene que volver a bajarla. `generated_at` dice cuándo
+pasó el script por última vez.
+
+Para que los scripts comprueben que hablan con Supabase y no con un impostor,
+pon en `SUPABASE_CA_CERT` (secreto del repositorio) el certificado de *Project
+Settings → Database → SSL Configuration*. Sin él, la conexión va cifrada pero
+sin verificar.
+
 Necesita `SUPABASE_DB_URL` en `.env` (ver `.env.example`). Sin esa variable el
 script genera los ficheros igual y avisa de que no ha subido nada, así que
 sigue funcionando para quien solo quiera levantar el proyecto.

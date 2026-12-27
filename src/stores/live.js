@@ -5,6 +5,7 @@ import {
   FEEDS,
   FEED_ROCKET,
   MAX_CACHE_AGE_MS,
+  dexFromImage,
   eventStatus,
   isCacheExpired,
   parseDate
@@ -218,18 +219,23 @@ export const useLiveStore = defineStore('live', () => {
 
   /**
    * Dónde sale ahora mismo un Pokémon concreto: incursiones, huevos y tareas.
-   * Se cruza por nombre normalizado porque LeekDuck no publica el número.
+   *
+   * Por el número de Pokédex, que sale de la imagen. Por el nombre solo si la
+   * imagen no lo lleva: unos nombres contienen a otros, y la ficha de Mew
+   * decía que estaba en incursiones cuando el que estaba era Mewtwo (igual con
+   * Porygon y Porygon2, Kabuto y Kabutops, Natu y Eternatus…).
    */
-  const whereToFind = (pokemonName) => {
+  const whereToFind = (pokemonName, dex = null) => {
     const key = normalizeName(pokemonName)
-    const matches = (name) => normalizeName(name).includes(key)
+    const matches = ({ name, image }) => {
+      const suyo = dex ? dexFromImage(image) : null
+      return suyo ? suyo === dex : normalizeName(name).includes(key)
+    }
 
     return {
-      raids: raids.value.filter((boss) => matches(boss.name)),
-      eggs: eggs.value.filter((egg) => matches(egg.name)),
-      research: research.value.filter((task) =>
-        (task.rewards || []).some((reward) => matches(reward.name))
-      )
+      raids: raids.value.filter(matches),
+      eggs: eggs.value.filter(matches),
+      research: research.value.filter((task) => (task.rewards || []).some(matches))
     }
   }
 
@@ -279,7 +285,11 @@ export const useLiveStore = defineStore('live', () => {
         signal: AbortSignal.timeout?.(ESPERA_MAXIMA_MS)
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return res.json()
+      const datos = await res.json()
+      // Los feeds son listas. Otra cosa rompería las vistas, y además se
+      // guardaría como buena en el dispositivo.
+      if (!Array.isArray(datos)) throw new Error('respuesta inesperada')
+      return datos
     }
     // El de Rocket, a la vez pero sin tumbar a los demás si falla: entonces se
     // queda con lo que hubiera.

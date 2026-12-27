@@ -19,7 +19,10 @@
  * (156 especies), no quién ESTÁ hoy en los nodos.
  */
 import fs from 'node:fs/promises'
+import { bajarJson, bajarTexto } from './lib/bajar.mjs'
+import { clienteSupabase } from './lib/db.mjs'
 import { loadEnv } from './lib/env.mjs'
+import { guardarFila } from './lib/gameData.mjs'
 import { dexPorNombre, maxEnEventos, sumarVistos } from './lib/maxLiberados.mjs'
 import { FEEDS } from '../src/utils/liveFeed.js'
 
@@ -85,24 +88,6 @@ const CABECERAS = {
   'accept-language': 'es-ES,es;q=0.9,en;q=0.8',
 }
 
-/** Un reintento: un corte de red puntual no debería tumbar la pasada. */
-async function bajar(url, intentos = 2) {
-  let ultimo
-  for (let i = 1; i <= intentos; i++) {
-    try {
-      const res = await fetch(url, { headers: CABECERAS })
-      console.log(`  intento ${i}: HTTP ${res.status}`)
-      if (res.ok) return await res.text()
-      ultimo = new Error(`HTTP ${res.status} al pedir ${url}`)
-    } catch (err) {
-      console.log(`  intento ${i}: ${err.message}`)
-      ultimo = err
-    }
-    if (i < intentos) await new Promise((r) => setTimeout(r, 3000))
-  }
-  throw ultimo
-}
-
 async function main() {
   await loadEnv()
 
@@ -116,7 +101,7 @@ async function main() {
   }
 
   console.log(`Bajando ${FUENTE}`)
-  const html = await bajar(FUENTE)
+  const html = await bajarTexto(FUENTE, { headers: CABECERAS })
   console.log(`  ${(html.length / 1024).toFixed(0)} KB recibidos`)
 
   const pokemon = parse(html)
@@ -157,7 +142,7 @@ async function main() {
   const vistosAhora = [...pokemon]
   try {
     const roster = JSON.parse(await fs.readFile(new URL('../public/data/roster.json', import.meta.url), 'utf8'))
-    const eventos = await (await fetch(EVENTOS)).json()
+    const eventos = await bajarJson(EVENTOS)
     const enEventos = maxEnEventos(eventos, dexPorNombre(roster))
     vistosAhora.push(
       ...enEventos.dinamax.map((dex) => ({ dex, gigantamax: false })),
@@ -175,23 +160,11 @@ async function main() {
     return
   }
 
-  const { default: pg } = await import('pg')
-  const url = process.env.SUPABASE_DB_URL
-  const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } })
+  const client = await clienteSupabase()
   await client.connect()
   try {
-    const json = JSON.stringify(payload)
-    await client.query(
-      `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)
-            VALUES ('maxlive', $1::jsonb, $2, now(), now())
-       ON CONFLICT (name) DO UPDATE
-              SET payload = EXCLUDED.payload,
-                  bytes = EXCLUDED.bytes,
-                  generated_at = EXCLUDED.generated_at,
-                  updated_at = now()`,
-      [json, json.length]
-    )
-    console.log(`  maxlive        ${(json.length / 1024).toFixed(1)} KB subidos a Supabase`)
+    const bytes = await guardarFila(client, 'maxlive', payload)
+    console.log(`  maxlive        ${(bytes / 1024).toFixed(1)} KB subidos a Supabase`)
 
     // La memoria de liberados: se suma a lo que había, nunca se quita nada.
     await client.query('BEGIN')
@@ -203,16 +176,7 @@ async function main() {
     const nuevos =
       Object.keys(liberados.dinamax).length - Object.keys(antes.dinamax ?? {}).length +
       Object.keys(liberados.gigamax).length - Object.keys(antes.gigamax ?? {}).length
-    const jsonLiberados = JSON.stringify(liberados)
-    await client.query(
-      `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)
-            VALUES ('maxliberados', $1::jsonb, $2, now(), now())
-       ON CONFLICT (name) DO UPDATE
-              SET payload = EXCLUDED.payload,
-                  bytes = EXCLUDED.bytes,
-                  updated_at = now()`,
-      [jsonLiberados, jsonLiberados.length]
-    )
+    await guardarFila(client, 'maxliberados', liberados)
     await client.query('COMMIT')
     console.log(
       `  maxliberados   ${Object.keys(liberados.dinamax).length} Dinamax y ` +

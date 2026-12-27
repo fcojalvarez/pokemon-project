@@ -1,8 +1,8 @@
 <script setup>
 /**
  * El icono de un bonus de evento en su círculo: el del juego cuando la app lo
- * tiene (caramelo, cebo, huevo…), uno blanco pintado del color del texto
- * (incursión, investigación, compañero) o un signo (✦ shiny, ✧ polvo, PX).
+ * tiene en color (los inciensos), una silueta pintada del color del texto
+ * (caramelo, cebo, huevo, incursión…) o un signo (✦ shiny, ✧ polvo, PX).
  * Lo usan el bloque de bonus del detalle y las tarjetas de la lista, donde
  * hace de viñeta.
  */
@@ -35,16 +35,22 @@ const props = defineProps({
 })
 
 const IMAGENES = {
+  incense: iconoIncienso,
+  incenseEvent: iconoInciensoEvento,
+  incenseDaily: iconoInciensoDiario
+}
+// Las que son una silueta blanca: como imagen no se veían sobre el círculo
+// claro (el bonus de los huevos salía con un círculo vacío).
+const MASCARAS = {
   candy: iconoCaramelo,
   candyXl: iconoCarameloXl,
   lure: iconoCebo,
-  incense: iconoIncienso,
-  incenseEvent: iconoInciensoEvento,
-  incenseDaily: iconoInciensoDiario,
   egg: iconoHuevo,
-  trade: iconoIntercambio
+  trade: iconoIntercambio,
+  raid: iconoIncursion,
+  research: iconoMision,
+  buddy: iconoCompanero
 }
-const MASCARAS = { raid: iconoIncursion, research: iconoMision, buddy: iconoCompanero }
 const SIGNOS = { shiny: '✦', stardust: '✧', xp: 'PX' }
 
 const icono = computed(() => props.clave ?? iconoDeBonus(props.texto))
