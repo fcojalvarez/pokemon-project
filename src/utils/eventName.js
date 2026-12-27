@@ -29,6 +29,20 @@ const FORM_PREFIXES = [
   [/^Paldean\s+/i, 'paldea']
 ]
 
+/**
+ * Los disfrazados los escribe con el disfraz detrás: «Dedenne wearing Holiday
+ * Attire», «Delibird wearing a holiday ribbon». Los dos más habituales tienen
+ * su traducción; el resto se queda en «con disfraz», que en la imagen ya se ve
+ * cuál es.
+ */
+const DISFRAZ = /\s+wearing\s+(.+)$/i
+const claveDeDisfraz = (disfraz) =>
+  /^holiday attire$/i.test(disfraz)
+    ? 'holidayAttire'
+    : /^winter attire$/i.test(disfraz)
+      ? 'winterAttire'
+      : 'costume'
+
 const RULES = [
   { re: /^(.+?)\s+Spotlight Hour$/i, key: 'spotlightHour' },
   { re: /^(.+?)\s+Raid Hour$/i, key: 'raidHour' },
@@ -46,14 +60,17 @@ const RULES = [
 ]
 
 /**
- * Quita el prefijo de forma que LeekDuck pone delante: «Mega Malamar» y
+ * Quita el prefijo de forma que LeekDuck pone delante (y el disfraz, que va
+ * detrás): «Mega Malamar» y
  * «Malamar» son el mismo Pokémon a efectos de ficha y de número de Pokédex.
  *
  * Sale de la misma tabla que usa la traducción, para que no haya dos listas
  * de prefijos que se puedan desincronizar.
  */
 export function stripFormPrefix(name) {
-  const limpio = String(name ?? '').trim()
+  const limpio = String(name ?? '')
+    .trim()
+    .replace(DISFRAZ, '')
   for (const [re] of FORM_PREFIXES) {
     if (re.test(limpio)) return limpio.replace(re, '')
   }
@@ -105,6 +122,13 @@ export function splitPokemonList(name) {
 export function translatePokemonName(name, namesEs, translateForm = (form) => form) {
   const clean = String(name ?? '').trim()
   if (!clean) return clean
+
+  const disfraz = DISFRAZ.exec(clean)
+  if (disfraz) {
+    const base = translatePokemonName(clean.replace(DISFRAZ, ''), namesEs, translateForm)
+    // Sin nombres en español la app está en inglés: su texto ya vale.
+    return namesEs ? translateForm(claveDeDisfraz(disfraz[1]), base) : `${base}${disfraz[0]}`
+  }
 
   for (const [re, form] of FORM_PREFIXES) {
     if (!re.test(clean)) continue

@@ -87,10 +87,18 @@ describe('store de la Pokédex', () => {
   it('si la petición falla, la carga se apaga igual', async () => {
     const carga = store.getPokemons()
     peticiones[0].responder(null, { error: { message: 'sin red' } })
-    const aviso = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {})
     await carga
     expect(store.isLoading).toBe(false)
     expect(store.pokemons).toEqual([])
+    // Y se dice, para poder reintentar: antes la Pokédex se quedaba en blanco.
+    expect(store.loadError).toBe(true)
+    const otra = store.getPokemons()
+    expect(store.loadError).toBe(false)
+    peticiones[1].responder(pagina(1, 100))
+    await otra
+    expect(store.pokemons).toHaveLength(100)
+    expect(store.loadError).toBe(false)
     aviso.mockRestore()
   })
 

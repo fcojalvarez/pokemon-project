@@ -16,7 +16,10 @@
  * tarde ya no cambia.
  */
 import fs from 'node:fs/promises'
+import { bajarJson, bajarTexto } from './lib/bajar.mjs'
+import { clienteSupabase } from './lib/db.mjs'
 import { loadEnv } from './lib/env.mjs'
+import { guardarFila } from './lib/gameData.mjs'
 import { asociarEventos, bonusDe, depurar, leerNoticia, paresOficiales, slugsDePortada } from './lib/noticias.mjs'
 import { normalizeName } from '../src/utils/gameText.js'
 import { FEEDS } from '../src/utils/liveFeed.js'
@@ -34,11 +37,7 @@ const CABECERAS = {
   accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
 }
 
-async function bajar(url) {
-  const res = await fetch(url, { headers: CABECERAS })
-  if (!res.ok) throw new Error(`HTTP ${res.status} al pedir ${url}`)
-  return res.text()
-}
+const bajar = (url) => bajarTexto(url, { headers: CABECERAS })
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -51,7 +50,7 @@ async function main() {
   console.log('Leyendo la portada de noticias y los eventos de LeekDuck')
   const [portada, eventos] = await Promise.all([
     bajar(`${WEB}/es/news`),
-    fetch(EVENTOS).then((r) => r.json())
+    bajarJson(EVENTOS)
   ])
   const slugs = slugsDePortada(portada, 'es')
   console.log(`  ${slugs.length} noticias en portada, ${eventos.length} eventos`)
@@ -62,8 +61,7 @@ async function main() {
   let guardado = { noticias: {} }
   let paresPrevios = {}
   if (process.env.SUPABASE_DB_URL) {
-    const { default: pg } = await import('pg')
-    client = new pg.Client({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false } })
+    client = await clienteSupabase()
     await client.connect()
     const { rows } = await client.query(
       `SELECT name, payload FROM public.game_data WHERE name IN ('noticias', 'oficiales')`
@@ -141,29 +139,10 @@ async function main() {
     console.log(`  ${pares.size} frases oficiales leídas hoy, ${Object.keys(oficiales).length} guardadas`)
 
     if (SECO) return
-    const filaOficiales = JSON.stringify({ actualizado: payload.actualizado, pares: oficiales })
-    await client.query(
-      `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)
-            VALUES ('oficiales', $1::jsonb, $2, now(), now())
-       ON CONFLICT (name) DO UPDATE
-              SET payload = EXCLUDED.payload,
-                  bytes = EXCLUDED.bytes,
-                  generated_at = EXCLUDED.generated_at,
-                  updated_at = now()`,
-      [filaOficiales, filaOficiales.length]
-    )
-    const json = JSON.stringify(payload)
-    await client.query(
-      `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)
-            VALUES ('noticias', $1::jsonb, $2, now(), now())
-       ON CONFLICT (name) DO UPDATE
-              SET payload = EXCLUDED.payload,
-                  bytes = EXCLUDED.bytes,
-                  generated_at = EXCLUDED.generated_at,
-                  updated_at = now()`,
-      [json, json.length]
-    )
-    console.log(`  noticias       ${(json.length / 1024).toFixed(1)} KB subidos a Supabase`)
+    const sinContar = ['actualizado']
+    await guardarFila(client, 'oficiales', { actualizado: payload.actualizado, pares: oficiales }, { sinContar })
+    const bytes = await guardarFila(client, 'noticias', payload, { sinContar })
+    console.log(`  noticias       ${(bytes / 1024).toFixed(1)} KB subidos a Supabase`)
   } finally {
     await client?.end()
   }

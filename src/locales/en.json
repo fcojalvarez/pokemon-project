@@ -42,6 +42,7 @@
     "clearAll": "Clear all",
     "loading": "Loading…",
     "error": "Could not load the data.",
+    "retry": "Try again",
     "empty": "Nothing to show.",
     "update": "Refresh",
     "all": "All",
@@ -480,7 +481,10 @@
       "alola": "Alolan {pokemon}",
       "galar": "Galarian {pokemon}",
       "hisui": "Hisuian {pokemon}",
-      "paldea": "Paldean {pokemon}"
+      "paldea": "Paldean {pokemon}",
+      "holidayAttire": "{pokemon} wearing holiday attire",
+      "winterAttire": "{pokemon} wearing winter attire",
+      "costume": "{pokemon} in costume"
     },
     "hasSpawns": "Wild spawns",
     "hasResearch": "Field research"

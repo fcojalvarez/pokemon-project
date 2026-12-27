@@ -111,6 +111,13 @@ describe('store en vivo', () => {
     expect(live.error).toBe('HTTP 503')
   })
 
+  it('un feed que no es una lista cuenta como fallo y no se guarda', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ message: 'error' }) })))
+    await live.load()
+    expect(live.status).toBe('error')
+    expect(localStorage.getItem('pogodex:live')).toBeNull()
+  })
+
   it('dos cargas a la vez son una sola, y las dos esperan a que acabe', async () => {
     const fetch = responder()
     vi.stubGlobal('fetch', fetch)
@@ -215,6 +222,15 @@ describe('store en vivo', () => {
       expect(machop.research).toHaveLength(1)
       expect(live.whereToFind('Corsola').eggs.map((e) => e.eggType)).toContain('7 km')
       expect(live.whereToFind('Snorlax')).toEqual({ raids: [], eggs: [], research: [] })
+    })
+
+    it('con el número de Pokédex no confunde a los que comparten nombre', () => {
+      const imagen = (n) => `https://cdn.leekduck.com/assets/img/pokemon_icons/pm${n}.icon.png`
+      live.raids = [{ name: 'Mewtwo', tier: '5-Star Raids', image: imagen(150) }]
+      expect(live.whereToFind('Mew', 151).raids).toEqual([])
+      expect(live.whereToFind('Mewtwo', 150).raids).toHaveLength(1)
+      // Sin número en la imagen, por el nombre como antes.
+      expect(live.whereToFind('Corsola', 222).eggs).not.toEqual([])
     })
 
     it('la antigüedad de los datos avanza con el reloj de la store', () => {

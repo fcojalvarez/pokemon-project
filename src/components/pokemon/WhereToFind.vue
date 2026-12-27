@@ -41,7 +41,7 @@ const live = useLiveStore()
 const { t } = useTranslate()
 const gameData = useGameDataStore()
 
-const whereToFind = computed(() => live.whereToFind(props.pokemon.name))
+const whereToFind = computed(() => live.whereToFind(props.pokemon.name, props.pokemon.pokemon_id))
 
 /**
  * Combates Max en los que sale. No viene de LeekDuck como el resto: los nodos

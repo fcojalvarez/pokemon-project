@@ -15,11 +15,34 @@
  * Sin las claves VAPID o sin la base de datos, avisa y sale sin error: así
  * el workflow puede estar puesto antes de configurarlo.
  */
+import { bajarJson } from './lib/bajar.mjs'
+import { clienteSupabase } from './lib/db.mjs'
 import { loadEnv } from './lib/env.mjs'
 import { FEEDS } from '../src/utils/liveFeed.js'
 import { eventosPorAvisar } from '../src/utils/avisos.js'
 
 const SECO = process.argv.includes('--dry-run')
+
+/**
+ * Los servicios de push de los navegadores: Chrome y Edge en Android, Firefox,
+ * Safari y Edge en Windows. El alta de suscripciones es pública y acepta
+ * cualquier https: sin esta lista, cualquiera podía apuntar una dirección suya
+ * y hacer que el workflow le mandara peticiones.
+ */
+const SERVICIOS_PUSH = [
+  /^fcm\.googleapis\.com$/,
+  /\.push\.services\.mozilla\.com$/,
+  /\.push\.apple\.com$/,
+  /\.notify\.windows\.com$/
+]
+export function esServicioPush(endpoint) {
+  try {
+    const { protocol, hostname, port } = new URL(endpoint)
+    return protocol === 'https:' && !port && SERVICIOS_PUSH.some((uno) => uno.test(hostname))
+  } catch {
+    return false
+  }
+}
 
 /** El texto del aviso, en el idioma de cada uno. */
 export function textoAviso(evento, idioma, traducciones = {}) {
@@ -44,15 +67,9 @@ async function main() {
     return
   }
 
-  const res = await fetch(FEEDS.events, { cache: 'no-store' })
-  if (!res.ok) throw new Error(`HTTP ${res.status} al pedir los eventos`)
-  const eventos = await res.json()
+  const eventos = await bajarJson(FEEDS.events)
 
-  const { default: pg } = await import('pg')
-  const client = new pg.Client({
-    connectionString: SUPABASE_DB_URL,
-    ssl: { rejectUnauthorized: false }
-  })
+  const client = await clienteSupabase()
   await client.connect()
 
   let webpush = null
@@ -88,8 +105,13 @@ async function main() {
     let enviados = 0
     let caducadas = 0
     let pendientes = 0
+    let ajenas = 0
 
     for (const sub of suscripciones) {
+      if (!esServicioPush(sub.endpoint)) {
+        ajenas++
+        continue
+      }
       let tocan
       try {
         tocan = eventosPorAvisar(eventos, { ahora, zona: sub.zona, categorias: sub.categorias })
@@ -111,7 +133,7 @@ async function main() {
           await webpush.sendNotification(
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
             JSON.stringify(textoAviso(evento, sub.idioma, traducciones)),
-            { TTL: 3600 }
+            { TTL: 3600, timeout: 15_000 }
           )
           enviados++
         } catch (err) {
@@ -130,6 +152,7 @@ async function main() {
       }
     }
 
+    if (ajenas) console.warn(`${ajenas} suscripciones saltadas: no son de un servicio de push conocido.`)
     console.log(
       SECO
         ? `${suscripciones.length} suscripciones activas; mandaría ${pendientes} avisos.`

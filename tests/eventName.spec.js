@@ -4,6 +4,7 @@ import {
   parseMaxBattle,
   quitarTipo,
   splitPokemonList,
+  stripFormPrefix,
   translatePokemonName
 } from '../src/utils/eventName'
 
@@ -95,6 +96,23 @@ describe('translatePokemonName', () => {
   it('mueve el prefijo de forma al español', () => {
     expect(translatePokemonName('Mega Charmander', namesEs, forma)).toBe('Mega Charmander')
     expect(translatePokemonName('Dynamax Bulbasaur', namesEs, forma)).toBe('Bulbasaur Dinamax')
+  })
+
+  it('traduce los disfrazados, con el disfraz detrás', () => {
+    const conDisfraz = (form, pokemon) =>
+      ({ holidayAttire: `${pokemon} con disfraz navideño`, costume: `${pokemon} con disfraz` })[form] ??
+      forma(form, pokemon)
+    expect(translatePokemonName('Bulbasaur wearing Holiday Attire', namesEs, conDisfraz)).toBe(
+      'Bulbasaur con disfraz navideño'
+    )
+    expect(translatePokemonName('Shadow Bulbasaur wearing a party hat', namesEs, conDisfraz)).toBe(
+      'Bulbasaur Oscuro con disfraz'
+    )
+    // En inglés, tal como lo publica LeekDuck.
+    expect(translatePokemonName('Bulbasaur wearing Holiday Attire', null, conDisfraz)).toBe(
+      'Bulbasaur wearing Holiday Attire'
+    )
+    expect(stripFormPrefix('Dedenne wearing Holiday Attire')).toBe('Dedenne')
   })
 
   it('deja el original cuando no conoce el nombre', () => {

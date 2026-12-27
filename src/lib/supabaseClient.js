@@ -11,6 +11,15 @@ if (!supabaseUrl || !supabaseKey) {
 }
 
 /**
+ * Cuánto se espera a Supabase. Sin plazo, con mala cobertura la petición se
+ * quedaba colgada hasta que se rendía el navegador (minutos), y mientras tanto
+ * no entraban ni la copia del dispositivo ni los ficheros de respaldo.
+ */
+const ESPERA_MAXIMA_MS = 30_000
+const conPlazo = (url, opciones = {}) =>
+  fetch(url, { ...opciones, signal: opciones.signal ?? AbortSignal.timeout?.(ESPERA_MAXIMA_MS) })
+
+/**
  * Cliente de solo consultas para leer las tablas (Pokédex, ficha, game_data).
  *
  * Es lo único de Supabase que va en el bundle principal. `createClient` trae
@@ -19,7 +28,8 @@ if (!supabaseUrl || !supabaseKey) {
  * se usa igual (`supabase.from(...)`).
  */
 export const supabase = new PostgrestClient(`${supabaseUrl}/rest/v1`, {
-  headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` }
+  headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}` },
+  fetch: conPlazo
 })
 
 /**

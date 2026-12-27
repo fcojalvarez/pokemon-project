@@ -51,7 +51,12 @@ describe('ataques del juego en el roster', () => {
 
 describe('ataques de las supermegas', () => {
   it('llevan datos de incursión (de Pokebattler mientras el GAME_MASTER no los publique)', () => {
-    for (const m of Object.values(moves).filter((uno) => uno.megaMove)) {
+    const exclusivos = Object.values(moves).filter((uno) => uno.megaMove)
+    // Los recién anunciados pueden tardar unos días en tener datos (Rayo
+    // Hielo+, diciembre de 2026): `pve: null`, y la app no los rankea.
+    const sinDatos = exclusivos.filter((m) => m.pve === null)
+    expect(sinDatos.length, sinDatos.map((m) => m.id).join()).toBeLessThanOrEqual(exclusivos.length / 10)
+    for (const m of exclusivos.filter((uno) => uno.pve !== null)) {
       expect(m.pve?.power, m.id).toBeGreaterThan(0)
       if (m.pveSource) expect(m.pveSource).toBe('pokebattler')
     }

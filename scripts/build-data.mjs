@@ -31,7 +31,10 @@ import { POLVO_POR_NIVEL, CARAMELOS_POR_NIVEL, XL_POR_NIVEL } from '../src/utils
 import { CLIMAS } from '../src/utils/clima.js'
 import { normalizeText } from '../src/utils/gameText.js'
 import { spriteUrl } from '../src/utils/sprites.js'
+import { bajarTexto } from './lib/bajar.mjs'
+import { clienteSupabase } from './lib/db.mjs'
 import { loadEnv } from './lib/env.mjs'
+import { guardarFila } from './lib/gameData.mjs'
 import { maxLiberados } from './lib/maxLiberados.mjs'
 import { buildFormas } from './lib/formas.mjs'
 import { ataquesDelJuego, completarAtaques, idDelJuego, idDelJuegoParaPvp, listaDelJuego } from './lib/ataques.mjs'
@@ -872,10 +875,7 @@ async function uploadToSupabase(data, roster, conVariocolor, gm, en, es) {
     return
   }
 
-  const { default: pg } = await import('pg')
-  // El pooler de Supabase va por TLS con un certificado que Node no valida
-  // contra su almacén; la conexión sigue cifrada.
-  const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } })
+  const client = await clienteSupabase(url)
 
   console.log('\nSubiendo a Supabase (game_data)')
   await client.connect()
@@ -883,18 +883,10 @@ async function uploadToSupabase(data, roster, conVariocolor, gm, en, es) {
     await client.query('BEGIN')
     for (const [file, content] of Object.entries(data)) {
       const name = file.replace(/\.json$/, '')
-      const json = JSON.stringify(content)
-      await client.query(
-        `INSERT INTO public.game_data (name, payload, bytes, generated_at, updated_at)
-              VALUES ($1, $2::jsonb, $3, now(), now())
-         ON CONFLICT (name) DO UPDATE
-                SET payload = EXCLUDED.payload,
-                    bytes = EXCLUDED.bytes,
-                    generated_at = EXCLUDED.generated_at,
-                    updated_at = now()`,
-        [name, json, json.length]
-      )
-      console.log(`  ${name.padEnd(14)} ${(json.length / 1024).toFixed(0)} KB`)
+      const bytes = await guardarFila(client, name, content, {
+        sinContar: name === 'meta' ? ['generatedAt'] : []
+      })
+      console.log(`  ${name.padEnd(14)} ${(bytes / 1024).toFixed(0)} KB`)
     }
     // Las altas primero: así las filas nuevas pasan también por los ajustes
     // de Dinamax, variocolor y liberado de abajo.
@@ -926,11 +918,10 @@ const SOURCES = {
   // El GAME_MASTER de alexelgt, que se actualiza a diario, con el mismo
   // formato. El de PokeMiners se paró el 29 de agosto de 2026 y no traía ni la
   // megaevolución de Staraptor ni el nivel mega 4 de Beedrill, Houndoom y
-  // Staraptor. Queda de respaldo.
-  gm: [
-    'https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json',
-    'https://raw.githubusercontent.com/PokeMiners/game_masters/master/latest/latest.json'
-  ],
+  // Staraptor. Queda de respaldo, pero solo si no va por detrás de lo que ya
+  // hay (ver leerGameMaster).
+  gm: 'https://raw.githubusercontent.com/alexelgt/game_masters/master/GAME_MASTER.json',
+  gmRespaldo: 'https://raw.githubusercontent.com/PokeMiners/game_masters/master/latest/latest.json',
   es: 'https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Texts/Latest%20APK/JSON/i18n_spanish.json',
   en: 'https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Texts/Latest%20APK/JSON/i18n_english.json',
   // pvpoke, desde su repositorio de GitHub y no desde su web: la web responde
@@ -1131,23 +1122,49 @@ async function load(name, urls) {
   }
   process.stdout.write(`  ${name}: descargando… `)
   const lista = Array.isArray(urls) ? urls : [urls]
-  let res = null
+  let raw = null
   const fallos = []
   for (const url of lista) {
     try {
-      res = await fetch(url)
-      if (res.ok) break
-      fallos.push(`HTTP ${res.status} en ${new URL(url).host}`)
+      raw = await bajarTexto(url)
+      break
     } catch (err) {
-      fallos.push(`${err.message} en ${new URL(url).host}`)
+      fallos.push(err.message)
     }
-    res = null
   }
-  if (!res) throw new Error(`${name}: ${fallos.join('; ')}`)
-  const raw = await res.text()
+  if (raw === null) throw new Error(`${name}: ${fallos.join('; ')}`)
+  // Se lee antes de guardarlo: una respuesta cortada no se queda en la caché.
+  const datos = JSON.parse(raw)
   await fs.writeFile(file, raw)
   console.log(`${(raw.length / 1e6).toFixed(1)} MB`)
-  return JSON.parse(raw)
+  return datos
+}
+
+/**
+ * El GAME_MASTER, y el de respaldo si el principal no responde, pero solo si
+ * no es más viejo que el de la última pasada. El respaldo lleva meses parado
+ * (en diciembre de 2026 le faltaban 1.280 plantillas): usarlo un día que
+ * fallara el principal quitaba de la app los Pokémon y ataques nuevos sin que
+ * nadie se enterase. Es mejor que la pasada falle: los datos se quedan como
+ * estaban y el workflow sale en rojo.
+ */
+async function leerGameMaster() {
+  try {
+    return await load('gm', SOURCES.gm)
+  } catch (err) {
+    const respaldo = await load('gm-respaldo', SOURCES.gmRespaldo)
+    let antes = Infinity
+    try {
+      antes = JSON.parse(await fs.readFile(path.join(OUT, 'meta.json'), 'utf8')).gmPlantillas ?? Infinity
+    } catch {
+      /* sin pasada anterior no se puede comparar: no se usa */
+    }
+    if (respaldo.length < antes) {
+      throw new Error(`${err.message}, y el respaldo va por detrás de los datos actuales (${respaldo.length} plantillas)`, { cause: err })
+    }
+    console.warn(`  ⚠ ${err.message}: se usa el GAME_MASTER de respaldo`)
+    return respaldo
+  }
 }
 
 /** El i18n viene como array plano [clave, valor, clave, valor, …]. */
@@ -1869,8 +1886,7 @@ function trimRankings(list, roster, limit) {
  */
 async function leerVistosMax() {
   if (!process.env.SUPABASE_DB_URL) return {}
-  const { default: pg } = await import('pg')
-  const client = new pg.Client({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false } })
+  const client = await clienteSupabase()
   try {
     await client.connect()
     const { rows } = await client.query(
@@ -2071,7 +2087,7 @@ async function main() {
   await loadEnv()
   console.log('Descargando fuentes…')
   const [gmRaw, esRaw, enRaw, pvpGm, great, ultra, master, formsRaw, leekRaw, pgaRaw] = await Promise.all([
-    load('gm', SOURCES.gm),
+    leerGameMaster(),
     load('es', SOURCES.es),
     load('en', SOURCES.en),
     load('pvp-gm', SOURCES.pvpGm),
@@ -2213,6 +2229,16 @@ async function main() {
   console.log(`  ${maxData.dinamax.size} pueden Dinamax, ${maxData.gigamax.size} Gigamax`)
   console.log(`  ${megaEnergy.size} megas con coste de energía`)
 
+  // Lo que las fuentes aún no publican de una supermega: su ataque exclusivo,
+  // o los datos de incursión de ese ataque. Suele llegar en unos días, pero si
+  // no se dice nadie se entera de que esa mega sale peor de lo que es.
+  const incompletas = pokemon
+    .filter((p) => p.superMega && !(moves[p.megaMoves[0]]?.pve?.power > 0))
+    .map((p) => `${p.id} (${p.megaMoves[0] ?? 'sin ataque'})`)
+  if (incompletas.length) {
+    console.log(`::warning title=pnpm data::Supermegas incompletas en las fuentes: ${incompletas.join(', ')}`)
+  }
+
   const withOwnSprite = pokemon.filter((p) => p.spriteId !== p.dex).length
   console.log(`  ${withOwnSprite} formas con sprite propio de ${pokemon.length}`)
 
@@ -2241,6 +2267,7 @@ async function main() {
     'meta.json': {
       generatedAt: new Date().toISOString(),
       gameMasterTimestamp: pvpGm.timestamp ?? null,
+      gmPlantillas: gmRaw.length,
       counts: {
         pokemon: pokemon.length,
         released: pokemon.filter((p) => p.released).length,

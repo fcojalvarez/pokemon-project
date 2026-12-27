@@ -57,6 +57,11 @@ export const usePokemonsStore = defineStore('pokemon', () => {
   const nuevaPeticion = () => ++peticionActual
   const esLaUltima = (peticion) => peticion === peticionActual
   const isLoadingPokemons = ref(false)
+  /**
+   * La última petición al listado falló (sin red, Supabase caído). Sin esto,
+   * la Pokédex se quedaba en blanco o decía que no había ningún resultado.
+   */
+  const loadError = ref(false)
   const searchingPokemon = ref(false)
   const pokemonsFiltered = ref([])
   // Lo último que se buscó en la Pokédex: con él la vista sabe si lo que
@@ -105,7 +110,7 @@ export const usePokemonsStore = defineStore('pokemon', () => {
 
     const { data, error, count } = await query
 
-    if (error) console.error(error)
+    if (error) throw new Error(error.message)
     if (start === 0) totalCount.value = typeof count === 'number' ? count : null
 
     return data || []
@@ -226,20 +231,27 @@ export const usePokemonsStore = defineStore('pokemon', () => {
     // La búsqueda sustituye a la carga que hubiera en marcha, que ya no
     // pintará nada: si no se soltaba aquí, el scroll infinito se quedaba
     // esperando a que acabara para siempre.
-    if (!toSearchModal) isLoadingPokemons.value = false
+    if (!toSearchModal) {
+      isLoadingPokemons.value = false
+      loadError.value = false
+    }
     let pokemons
+    let fallo = null
     if (isWritingName) {
       const encontrados = await buscarPorNombre(value)
       const orden = new Map(encontrados.map((p, i) => [p.pokemon_id, i]))
-      const { data } = encontrados.length
+      // La lista de nombres nunca está vacía: si lo está, no se pudo bajar.
+      if (!(await cargarNombres()).length) fallo = true
+      const { data, error } = encontrados.length
         ? await supabase
             .from('pokemons')
             .select(COLUMNAS_TARJETA)
             .in('pokemon_id', [...orden.keys()])
         : { data: [] }
+      fallo ??= error
       pokemons = (data || []).sort((a, b) => orden.get(a.pokemon_id) - orden.get(b.pokemon_id))
     } else {
-      ;({ data: pokemons } = await supabase
+      ;({ data: pokemons, error: fallo } = await supabase
         .from('pokemons')
         .select(COLUMNAS_TARJETA)
         .eq('pokemon_id', parseInt(value)))
@@ -251,6 +263,7 @@ export const usePokemonsStore = defineStore('pokemon', () => {
     if (!esLaUltima(peticion)) return
 
     pokemonsFiltered.value = pokemons || []
+    loadError.value = Boolean(fallo)
     return
   }
 
@@ -262,9 +275,16 @@ export const usePokemonsStore = defineStore('pokemon', () => {
   const cargarTramo = async (range, poner) => {
     const peticion = nuevaPeticion()
     isLoadingPokemons.value = true
+    loadError.value = false
     try {
       const resultado = await fetchPokemonsRange(range)
       if (esLaUltima(peticion)) poner(resultado)
+    } catch (err) {
+      console.warn('No se ha podido cargar la Pokédex:', err.message)
+      if (!esLaUltima(peticion)) return
+      // Con un filtro nuevo, lo que había en pantalla ya no es su resultado.
+      if (range.start === 0) poner([])
+      loadError.value = true
     } finally {
       if (esLaUltima(peticion)) isLoadingPokemons.value = false
     }
@@ -324,6 +344,7 @@ export const usePokemonsStore = defineStore('pokemon', () => {
     getPokemons,
     isLoading,
     isSearching,
+    loadError,
     parecidos,
     searchTerm,
     setIsSearching,
