@@ -1,15 +1,24 @@
-# Avisos en el móvil (F14): cada 15 minutos, `pnpm avisos` manda a cada
-# suscripción los eventos de sus categorías que empiezan dentro de una hora a
-# la hora de su zona (scripts/send-push.mjs).
+# Avisos en el móvil (F14): publica la Edge Function `avisos` en Supabase.
 #
-# Necesita tres secretos: SUPABASE_DB_URL (el del rol pogodex_pipeline, como
-# los demás workflows), VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY. Sin las claves,
-# el script avisa y sale sin error.
+# Aquí ya no se manda nada: quien la llama cada 15 minutos es pg_cron, dentro
+# de Supabase (supabase/migrations/20261227_avisos_programador.sql). GitHub
+# retrasaba horas el workflow programado y los avisos no llegaban a tiempo.
+#
+# Se publica al cambiar la función en main, o a mano desde Actions. Necesita:
+#   - SUPABASE_ACCESS_TOKEN: token de acceso de Supabase (Account → Access
+#     Tokens) con permiso para Edge Functions y sus secretos.
+#   - VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY: se copian como secretos de la función.
 name: Avisos
 
 on:
-  schedule:
-    - cron: '*/15 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/avisos/**'
+      - 'scripts/lib/bajar.mjs'
+      - 'src/utils/avisos.js'
+      - 'src/utils/liveFeed.js'
+      - '.github/workflows/avisos.yml'
   workflow_dispatch:
 
 permissions:
@@ -20,31 +29,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  avisos:
+  publicar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PROYECTO: stqoijcmpnqysoptlhpt
+      SUPABASE_CLI: supabase@3.8.0
 
     steps:
-      # Sin dejar el token en .git/config: aquí nadie hace push, y así los
-      # scripts de las dependencias no lo tienen a mano.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Sin `version`: la lee de `packageManager` en package.json.
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
-
-      - name: Mandar los avisos
+      - name: Publicar la función
         env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          SUPABASE_CA_CERT: ${{ secrets.SUPABASE_CA_CERT }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-        run: pnpm avisos
+        run: |
+          for nombre in SUPABASE_ACCESS_TOKEN VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY; do
+            if [ -z "${!nombre}" ]; then
+              echo "::error::Falta el secreto $nombre: la función de avisos no se ha publicado."
+              exit 1
+            fi
+          done
+          npx --yes "$SUPABASE_CLI" secrets set --remote="$PROYECTO" --yes \
+            "VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY" "VAPID_PRIVATE_KEY=$VAPID_PRIVATE_KEY"
+          # Sin verify_jwt: la función comprueba ella misma la clave de pg_cron.
+          npx --yes "$SUPABASE_CLI" functions deploy avisos --remote="$PROYECTO" \
+            --use-api --no-verify-jwt --yes

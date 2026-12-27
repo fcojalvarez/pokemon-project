@@ -236,3 +236,23 @@ sin verificar.
 Necesita `SUPABASE_DB_URL` en `.env` (ver `.env.example`). Sin esa variable el
 script genera los ficheros igual y avisa de que no ha subido nada, así que
 sigue funcionando para quien solo quiera levantar el proyecto.
+
+## Avisos en el móvil
+
+`pg_cron`, dentro de Supabase, llama cada 15 minutos a la Edge Function `avisos`
+(`supabase/functions/avisos`), que manda a cada suscripción los eventos de sus
+categorías que empiezan dentro de una hora a la hora de su zona. No lo hace
+GitHub Actions porque retrasa horas los workflows programados.
+
+Para ponerlo en marcha, una vez:
+
+1. Guardar en el repositorio el secreto `SUPABASE_ACCESS_TOKEN` (en Supabase,
+   _Account → Access Tokens_), con permiso para las Edge Functions y sus
+   secretos. `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY` también tienen que estar.
+2. Lanzar el workflow **Avisos** (`avisos.yml`), que publica la función. Después
+   se lanza solo cada vez que la función cambia en `main`.
+3. Pegar `supabase/migrations/20261227_avisos_programador.sql` en el SQL Editor
+   y ejecutarlo.
+
+Ese fichero trae también la consulta para ver qué ha contestado la función y la
+orden para pararla.

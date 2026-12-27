@@ -2,8 +2,8 @@
  * Avisos en el móvil (F14): lo que hace el service worker al llegar uno.
  *
  * El service worker lo genera vite-plugin-pwa; esto se le añade con
- * `workbox.importScripts` (vite.config.js). El aviso llega del workflow
- * avisos.yml con { title, body, url, tag } en JSON.
+ * `workbox.importScripts` (vite.config.js). El aviso llega de la
+ * Edge Function `avisos` (supabase/functions/avisos) con { title, body, url, tag } en JSON.
  */
 self.addEventListener('push', (event) => {
   let datos = {}
