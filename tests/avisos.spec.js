@@ -61,7 +61,7 @@ describe('avisos', () => {
 })
 
 describe('texto del aviso', async () => {
-  const { textoAviso } = await import('../supabase/functions/avisos/enviar.js')
+  const { textoAviso } = await import('../scripts/send-push.mjs')
   const evento = { eventID: 'cd-oct', name: 'October Community Day' }
 
   it('en español, con la traducción si la hay', () => {

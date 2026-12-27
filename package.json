@@ -34,6 +34,7 @@
     "traducir": "node scripts/translate-live.mjs",
     "noticias": "node scripts/fetch-news.mjs",
     "sprites": "node scripts/build-sprites.mjs",
+    "avisos": "node scripts/send-push.mjs",
     "android": "vite build && cap sync android",
     "android:iconos": "node scripts/build-android-icons.mjs"
   },

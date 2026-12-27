@@ -1,9 +1,9 @@
 /**
  * Avisos en el móvil: de qué eventos se avisa y cuándo.
  *
- * Lo usan la app (para las casillas de qué avisar) y la Edge Function que
- * manda los avisos (supabase/functions/avisos), que corre en Deno: por eso
- * aquí no hay nada de Vue ni del navegador.
+ * Lo usan la app (para las casillas de qué avisar) y el script que manda los
+ * avisos (scripts/send-push.mjs), que corre en Node: por eso aquí no hay nada
+ * de Vue ni del navegador.
  */
 
 /**
